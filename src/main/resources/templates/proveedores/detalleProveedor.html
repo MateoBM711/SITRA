@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+
+<head>
+    <th:block th:replace="~{fragments/layout :: head('Proveedores')}"></th:block>
+    <link rel="stylesheet" th:href="@{/style/proveedores/detalleProveedor.css}" />
+</head>
+
+<body class="sitra-layout">
+
+<!-- Sidebar compartido -->
+<nav th:replace="~{fragments/layout :: sidebar}"></nav>
+
+<!-- Área principal -->
+<div class="sitra-main">
+
+    <!-- Header compartido -->
+    <header th:replace="~{fragments/layout :: header('Proveedores')}"></header>
+
+    <!-- ── Contenido de la página ── -->
+    <main class="sitra-content" id="main-content">
+
+        <!-- Banner título de sección -->
+        <div class="banner-container">
+            <div class="page-banner">
+                <div class="page-banner__text">
+                    <h2 class="page-banner__title" th:text="${proveedor.razonSocial}">Proveedor S.A.</h2>
+                    <p class="page-banner__subtitle">Detalle completo del proveedor registrado en el sistema.</p>
+                </div>
+            </div>
+            <div class="saldo-total-container">
+                <span class="saldo-label">Saldo Actual:</span>
+                <span id="saldoBannerTexto" class="saldo-valor"
+                      th:classappend="${proveedor.saldoLimite != null and proveedor.saldoActual > proveedor.saldoLimite} ? 'saldo-valor--limite-excedido' : ''"
+                      th:text="${proveedor.saldoFormateado(proveedor.saldoActual)}">$ 0,00</span>
+                <span id="avisoPagoPendiente" class="badge badge--pago-pendiente"
+                      th:classappend="${proveedor.saldoLimite != null and proveedor.saldoActual > proveedor.saldoLimite} ? '' : 'hidden'">
+                    Se debe pagar
+                </span>
+            </div>
+        </div>
+
+        <!-- Tarjeta contenedora del detalle -->
+        <div class="data-card detalle-card">
+
+            <!-- Barra superior: estado + acciones -->
+            <div class="data-card__toolbar" style="justify-content: space-between">
+                <div class="toolbar__estado">
+                    <span class="badge"
+                          th:classappend="${proveedor.activo} ? 'badge--active' : 'badge--inactive'"
+                          th:text="${proveedor.activo} ? 'Activo' : 'Inactivo'">Activo</span>
+                </div>
+                <div class="toolbar__actions">
+                    <a th:href="@{/proveedores/editar/{cuit}(cuit=${proveedor.cuit})}" class="btn btn--secondary">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15"
+                             viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                             aria-hidden="true">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                        </svg>
+                        Editar
+                    </a>
+                    <a th:href="@{/proveedores}" class="btn btn--outline">Volver al listado</a>
+                </div>
+            </div>
+
+            <!-- Grilla de secciones con los datos del proveedor -->
+            <div class="detalle-grid">
+
+                <section class="detalle-seccion">
+                    <h3 class="detalle-seccion__titulo">Datos generales</h3>
+                    <dl class="detalle-lista">
+                        <div class="detalle-item">
+                            <dt>Razón Social</dt>
+                            <dd th:text="${proveedor.razonSocial}">-</dd>
+                        </div>
+                        <div class="detalle-item">
+                            <dt>CUIT</dt>
+                            <dd th:text="${proveedor.cuit}">-</dd>
+                        </div>
+                    </dl>
+                </section>
+
+                <section class="detalle-seccion">
+                    <h3 class="detalle-seccion__titulo">Contacto</h3>
+                    <dl class="detalle-lista">
+                        <div class="detalle-item">
+                            <dt>Teléfono</dt>
+                            <dd th:text="${proveedor.telefono ?: '-'}">-</dd>
+                        </div>
+                        <div class="detalle-item">
+                            <dt>Email</dt>
+                            <dd th:text="${proveedor.email ?: '-'}">-</dd>
+                        </div>
+                    </dl>
+                </section>
+
+                <section class="detalle-seccion">
+                    <h3 class="detalle-seccion__titulo">Ubicación</h3>
+                    <dl class="detalle-lista">
+                        <div class="detalle-item">
+                            <dt>Dirección</dt>
+                            <dd th:text="${proveedor.direccion ?: '-'}">-</dd>
+                        </div>
+                        <div class="detalle-item">
+                            <dt>Ciudad</dt>
+                            <dd th:text="${proveedor.ciudad ?: '-'}">-</dd>
+                        </div>
+                        <div class="detalle-item">
+                            <dt>Provincia</dt>
+                            <dd th:text="${proveedor.provincia ?: '-'}">-</dd>
+                        </div>
+                        <div class="detalle-item">
+                            <dt>País</dt>
+                            <dd th:text="${proveedor.pais ?: '-'}">-</dd>
+                        </div>
+                        <div class="detalle-item">
+                            <dt>Código Postal</dt>
+                            <dd th:text="${proveedor.codigoPostal ?: '-'}">-</dd>
+                        </div>
+                    </dl>
+                </section>
+
+                <section class="detalle-seccion">
+                    <h3 class="detalle-seccion__titulo">Cuenta Corriente</h3>
+                    <dl class="detalle-lista">
+                        <div class="detalle-item">
+                            <dt>Saldo Actual</dt>
+                            <dd id="saldoActualTexto"
+                                th:attr="data-saldo=${proveedor.saldoActual},data-saldo-limite=${proveedor.saldoLimite}"
+                                th:classappend="${proveedor.saldoLimite != null and proveedor.saldoActual > proveedor.saldoLimite} ? 'saldo-valor--limite-excedido' : ''"
+                                th:text="${proveedor.saldoFormateado(proveedor.saldoActual)}">$ 0,00</dd>
+                        </div>
+                        <div class="detalle-item">
+                            <dt>Saldo Límite</dt>
+                            <dd th:text="${proveedor.saldoFormateado(proveedor.saldoLimite)}">-</dd>
+                        </div>
+                        <div class="detalle-item">
+                            <dt>Estado</dt>
+                            <dd>
+                <span class="badge"
+                      th:classappend="${proveedor.activo} ? 'badge--active' : 'badge--inactive'"
+                      th:text="${proveedor.activo} ? 'Activo' : 'Inactivo'">Activo</span>
+                            </dd>
+                        </div>
+                    </dl>
+                    <div class="detalle-seccion__acciones">
+                        <button id="btnAbrirModalMovimiento" type="button" class="btn btn--primary">
+                            Registrar movimiento
+                        </button>
+                    </div>
+                </section>
+            </div>
+            <!-- /detalle-grid -->
+
+            <section class="historial-movimientos" aria-labelledby="historial-titulo">
+                <div class="historial-movimientos__encabezado">
+                    <div>
+                        <h3 id="historial-titulo">Historial de movimientos</h3>
+                    </div>
+                </div>
+                <div class="historial-movimientos__tabla-contenedor">
+                    <table class="historial-movimientos__tabla">
+                        <thead>
+                        <tr>
+                            <th scope="col">Fecha</th>
+                            <th scope="col">Tipo</th>
+                            <th scope="col">Monto</th>
+                            <th scope="col">Saldo</th>
+                        </tr>
+                        </thead>
+                        <tbody id="historial-movimientos-body">
+                        <tr th:each="movimiento : ${movimientos}">
+                            <td th:text="${movimiento.fechaFormateada}">12/07/2026</td>
+                            <td><span class="movimiento-tipo"
+                                      th:classappend="${movimiento.tipoClase}"
+                                      th:text="${movimiento.tipoDescripcion}">Pago parcial</span></td>
+                            <td th:class="${movimiento.montoClase}"
+                                th:text="${movimiento.montoFormateado}">-$ 1.000,00</td>
+                            <td th:text="${movimiento.saldoPosteriorFormateado}">$ 0,00</td>
+                        </tr>
+                        <tr id="historial-vacio" th:if="${#lists.isEmpty(movimientos)}">
+                            <td colspan="4" class="historial-movimientos__vacio">
+                                Todavía no se registraron movimientos en esta sesión.
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </div>
+        <!-- /data-card -->
+
+    </main>
+</div>
+<!-- /sitra-main -->
+<div id="modal-overlay-proveedor" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-titulo-prov">
+    <div class="modal-dialog">
+        <div class="modal-dialog__encabezado">
+            <div>
+                <h2 id="modal-titulo-prov">Registrar movimiento</h2>
+            </div>
+            <button id="cerrar-modal-proveedor" type="button" class="modal-dialog__cerrar" aria-label="Cerrar">&times;</button>
+        </div>
+        <form id="form-movimiento-proveedor" class="modal-form" th:attr="data-proveedor-cuit=${proveedor.cuit}">
+
+            <fieldset>
+                <legend>Tipo de movimiento</legend>
+                <div class="form-tipo-movimiento">
+                    <label class="modal-radio"><input type="radio" name="tipoMovimientoProveedor" value="factura-compra"> Factura de compra</label>
+                    <label class="modal-radio"><input type="radio" name="tipoMovimientoProveedor" value="pago-parcial" checked> Pago parcial</label>
+                    <label class="modal-radio"><input type="radio" name="tipoMovimientoProveedor" value="pago-total"> Pago total</label>
+                </div>
+            </fieldset>
+
+            <label class="modal-campo" for="monto-movimiento-proveedor">
+                <span>Monto</span>
+                <input id="monto-movimiento-proveedor" name="monto" type="text"
+                       inputmode="decimal" autocomplete="off" placeholder="$ 0,00" required>
+                <small id="montoProveedorError" class="form-hint form-hint--error" hidden>
+                    Ingresá un monto válido, mayor a cero.
+                </small>
+            </label>
+
+            <div class="modal-form__acciones">
+                <button id="cancelar-modal-proveedor" type="button" class="btn btn--outline">Cancelar</button>
+                <button type="submit" class="btn btn--primary">Registrar</button>
+            </div>
+        </form>
+    </div>
+</div>
+<!-- Scripts compartidos -->
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:inline="javascript">
+    (function () {
+        const saldoTexto      = document.getElementById('saldoActualTexto');
+        const saldoBanner     = document.getElementById('saldoBannerTexto');
+        const avisoPago       = document.getElementById('avisoPagoPendiente');
+        const tbody           = document.getElementById('historial-movimientos-body');
+        const filaVacia       = document.getElementById('historial-vacio');
+
+        const btnAbrir  = document.getElementById('btnAbrirModalMovimiento');
+        const overlay   = document.getElementById('modal-overlay-proveedor');
+        const btnCerrar = document.getElementById('cerrar-modal-proveedor');
+        const btnCancelar = document.getElementById('cancelar-modal-proveedor');
+        const form      = document.getElementById('form-movimiento-proveedor');
+        const radiosTipo = document.querySelectorAll('input[name="tipoMovimientoProveedor"]');
+        const inputMonto = document.getElementById('monto-movimiento-proveedor');
+        const montoError = document.getElementById('montoProveedorError');
+
+        let saldoActual = parseFloat(saldoTexto.dataset.saldo) || 0;
+        const saldoLimite = parseFloat(saldoTexto.dataset.saldoLimite);
+
+        function tipoSeleccionado() {
+            return document.querySelector('input[name="tipoMovimientoProveedor"]:checked').value;
+        }
+
+        function formatearMonto(valor) {
+            const negativo = valor < 0;
+            const abs = Math.abs(valor).toLocaleString('es-AR', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+            return (negativo ? '-$ ' : '$ ') + abs;
+        }
+
+        function actualizarSaldoEnPantalla() {
+            const texto = formatearMonto(saldoActual);
+            saldoTexto.textContent = texto;
+            saldoTexto.dataset.saldo = saldoActual;
+            if (saldoBanner) saldoBanner.textContent = texto;
+            actualizarEstadoLimite();
+        }
+
+        function actualizarEstadoLimite() {
+            const limiteExcedido = Number.isFinite(saldoLimite) && saldoActual > saldoLimite;
+            saldoTexto.classList.toggle('saldo-valor--limite-excedido', limiteExcedido);
+            saldoBanner.classList.toggle('saldo-valor--limite-excedido', limiteExcedido);
+            avisoPago.classList.toggle('hidden', !limiteExcedido);
+        }
+
+        actualizarEstadoLimite();
+
+        function abrirModal() {
+            document.querySelector('input[name="tipoMovimientoProveedor"][value="pago-parcial"]').checked = true;
+            inputMonto.value = '';
+            montoError.hidden = true;
+            actualizarEstadoInputMonto();
+            overlay.classList.remove('hidden');
+            inputMonto.focus();
+        }
+
+        function cerrarModal() {
+            overlay.classList.add('hidden');
+        }
+
+        function actualizarEstadoInputMonto() {
+            if (tipoSeleccionado() === 'pago-total') {
+                inputMonto.value = '';
+                inputMonto.disabled = true;
+                inputMonto.required = false;
+                montoError.hidden = true;
+            } else {
+                inputMonto.disabled = false;
+                inputMonto.required = true;
+            }
+        }
+
+        function agregarFilaHistorial(movimiento) {
+            if (filaVacia) filaVacia.remove();
+
+            const fila = document.createElement('tr');
+            fila.innerHTML = `
+                <td>${movimiento.fecha}</td>
+                <td><span class="movimiento-tipo ${movimiento.tipoClase}">${movimiento.tipo}</span></td>
+                <td class="${movimiento.montoClase}">${movimiento.monto}</td>
+                <td>${movimiento.saldo}</td>
+            `;
+            tbody.insertBefore(fila, tbody.firstChild);
+        }
+
+        btnAbrir.addEventListener('click', abrirModal);
+        btnCerrar.addEventListener('click', cerrarModal);
+        btnCancelar.addEventListener('click', cerrarModal);
+        overlay.addEventListener('click', (e) => { if (e.target === overlay) cerrarModal(); });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !overlay.classList.contains('hidden')) cerrarModal();
+        });
+
+        radiosTipo.forEach((radio) => radio.addEventListener('change', actualizarEstadoInputMonto));
+
+        inputMonto.addEventListener('input', () => {
+            // Cada dígito ingresado representa centavos: 10000 → $ 100,00.
+            const centavos = inputMonto.value.replace(/\D/g, '');
+            inputMonto.value = centavos ? formatearMonto(Number(centavos) / 100) : '';
+            montoError.hidden = true;
+        });
+
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+
+            const tipo = tipoSeleccionado();
+            const valor = Number(inputMonto.value.replace(/\D/g, '')) / 100;
+            if (tipo !== 'pago-total' && (!Number.isFinite(valor) || valor <= 0)) {
+                montoError.hidden = false;
+                inputMonto.focus();
+                return;
+            }
+
+            try {
+                const respuesta = await fetch(`/proveedores/detalle/${encodeURIComponent(form.dataset.proveedorCuit)}/movimientos`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'},
+                    body: new URLSearchParams({tipo, monto: String(valor)})
+                });
+
+                if (!respuesta.ok) throw new Error('No se pudo guardar el movimiento.');
+
+                const movimiento = await respuesta.json();
+                saldoActual = Number(movimiento.saldoActual);
+                actualizarSaldoEnPantalla();
+                agregarFilaHistorial(movimiento);
+                cerrarModal();
+            } catch (error) {
+                montoError.textContent = 'No se pudo guardar el movimiento. Intentá nuevamente.';
+                montoError.hidden = false;
+            }
+        });
+    })();
+</script>
+
+</body>
+</html>

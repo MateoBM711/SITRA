@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<!--
+  SITRA – Truck Management System
+  Módulo : Proveedores
+  Vista  : Formulario (Alta / Edición)
+  Ruta   : src/main/resources/templates/proveedores/formularioProveedor.html
+  Fuente : pantalla "Gestión de Proveedor - SITRA" (Stitch)
+  Objeto : Proveedor proveedor  (model attribute)
+  Endpoints:
+    GET  /proveedores/nuevo          → alta   (proveedor vacío)
+    GET  /proveedores/editar/{cuit}  → edición (proveedor cargado)
+    POST /proveedores/guardar        → procesa y redirige a /proveedores
+-->
+
+<head th:replace="~{fragments/layout :: head(${proveedor.cuit != null ? 'Editar Proveedor' : 'Nuevo Proveedor'})}"></head>
+
+<body class="sitra-layout">
+
+<nav th:replace="~{fragments/layout :: sidebar}"></nav>
+
+<div class="sitra-main sitra-main--collapsed">
+
+    <header th:replace="~{fragments/layout :: header(${proveedor.cuit != null ? 'Editar Proveedor' : 'Nuevo Proveedor'})}"></header>
+
+    <main class="sitra-content form-content" id="main-content">
+
+        <!-- Título de sección -->
+        <h1 th:text="${proveedor.cuit != null ? 'Editar Proveedor' : 'Nuevo Proveedor'}">
+            Proveedor
+        </h1>
+
+        <!-- ── Formulario principal ── -->
+        <form th:action="@{/proveedores/guardar}"
+              th:object="${proveedor}"
+              method="post"
+              class="proveedor-form"
+              >
+
+            <input type="hidden" name="cuitOriginal"
+                   th:if="${proveedor.cuit != null}"
+                   th:value="${proveedor.cuit}">
+
+            <!-- CSRF token (Spring Security) -->
+            <th:block th:if="${_csrf != null}">
+                <input type="hidden"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}" />
+            </th:block>
+
+            <!-- ── Sección: Datos de identificación ── -->
+            <fieldset class="form-section">
+
+                <div class="form-grid form-grid--2">
+
+                    <div class="form-group">
+                        <label for="cuit" class="form-label">
+                            CUIT <span class="form-required">*</span>
+                        </label>
+                        <input id="cuit" type="text" th:field="*{cuit}"
+                               required maxlength="13"
+                               inputmode="numeric"
+                               placeholder="XX-XXXXXXXX-X"
+                               pattern="\d{2}-\d{8}-\d{1}"
+                               title="El CUIT debe tener el formato XX-XXXXXXXX-X"
+                               th:classappend="${#fields.hasErrors('cuit')} ? 'input-error'">
+                        <span class="error-msg" th:if="${#fields.hasErrors('cuit')}" th:errors="*{cuit}">Error</span>
+                    </div>
+
+                    <!-- Razón Social -->
+                    <div class="form-group">
+                        <label for="razonSocial" class="form-label">
+                            Razón Social <span class="form-required">*</span>
+                        </label>
+                        <input id="razonSocial"
+                               type="text"
+                               th:field="*{razonSocial}"
+                               class="form-input"
+                               placeholder="Empresa S.A."
+                               required
+                               maxlength="150" />
+                    </div>
+                    <!-- Direccion -->
+                    <div class="form-group">
+                        <label for="direccion">Dirección</label>
+                        <div class="direccion-autocompletar">
+                            <input id="direccion" type="text" th:field="*{direccion}"
+                                   class="form-input" placeholder="Calle 123" maxlength="150"
+                                   autocomplete="off" aria-autocomplete="list"
+                                   aria-controls="sugerencias-direccion" />
+                            <div id="sugerencias-direccion" class="sugerencias-direccion" role="listbox" hidden></div>
+                        </div>
+                    </div>
+                    <div class="ubicacion-grid">
+                        <div>
+                            <label for="ciudad">Ciudad</label>
+                            <input id="ciudad" type="text" th:field="*{ciudad}" class="form-input" maxlength="100" />
+                        </div>
+                        <div>
+                            <label for="provincia">Provincia</label>
+                            <input id="provincia" type="text" th:field="*{provincia}" class="form-input" maxlength="100" />
+                        </div>
+                        <div>
+                            <label for="pais">País</label>
+                            <input id="pais" type="text" th:field="*{pais}" class="form-input" maxlength="100" />
+                        </div>
+                        <div>
+                            <label for="codigoPostal">Código postal</label>
+                            <input id="codigoPostal" type="text" th:field="*{codigoPostal}" class="form-input" maxlength="20" />
+                        </div>
+                    </div>
+                    <!-- Saldo Limite -->
+                    <div class="form-group">
+                        <label for="saldoLimite" class="form-label">
+                            Saldo Límite <span class="form-required">*</span>
+                        </label>
+                        <input id="saldoLimite"
+                               type="text"
+                               th:field="*{saldoLimite}"
+                               class="form-input"
+                               placeholder="0"
+                               required
+                               maxlength="150" />
+                    </div>
+                    <!-- Contacto -->
+                    <div class="form-group">
+                        <label for="email" class="form-label">Email</label>
+                        <input id="email"
+                               type="email"
+                               th:field="*{email}"
+                               class="form-input"
+                               placeholder="contacto@empresa.com"
+                               maxlength="150" />
+                        <label for="telefono" class="form-label">Teléfono</label>
+                        <input id="telefono"
+                               type="tel"
+                               th:field="*{telefono}"
+                               class="form-input"
+                               placeholder="+54 11 1234-5678"
+                               inputmode="numeric"
+                               minlength="10"
+                               maxlength="15"
+                               pattern="\d{10,}"
+                               title="El teléfono debe tener al menos 10 dígitos" />
+                    </div>
+
+                </div>
+            </fieldset>
+
+
+            <!-- ── Acciones ── -->
+            <div class="form-actions">
+                <a th:href="@{/proveedores}" class="btn btn-volver">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15"
+                         viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                         aria-hidden="true">
+                        <polyline points="15 18 9 12 15 6"/>
+                    </svg>
+                    Volver
+                </a>
+                <button type="submit" class="btn btn-guardar">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15"
+                         viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                         aria-hidden="true">
+                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                        <polyline points="17 21 17 13 7 13 7 21"/>
+                        <polyline points="7 3 7 8 15 8"/>
+                    </svg>
+                    Guardar
+                </button>
+            </div>
+
+        </form>
+
+    </main>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+<script>
+    (() => {
+        const direccion = document.getElementById('direccion');
+        const sugerencias = document.getElementById('sugerencias-direccion');
+        const campos = {
+            ciudad: document.getElementById('ciudad'),
+            provincia: document.getElementById('provincia'),
+            pais: document.getElementById('pais'),
+            codigoPostal: document.getElementById('codigoPostal')
+        };
+        let temporizador;
+        let controlador;
+        let ubicacionUsuario;
+        let resultadosActuales = [];
+
+        const obtenerCiudad = (ubicacion) => ubicacion.city || ubicacion.town || ubicacion.village ||
+            ubicacion.municipality || ubicacion.county || '';
+
+        const ocultarSugerencias = () => {
+            sugerencias.hidden = true;
+            sugerencias.replaceChildren();
+            resultadosActuales = [];
+        };
+
+        const calcularDistancia = (resultado) => {
+            if (!ubicacionUsuario) return 0;
+            const aRadianes = (grados) => grados * Math.PI / 180;
+            const latitudUsuario = aRadianes(ubicacionUsuario.latitude);
+            const latitudResultado = aRadianes(Number(resultado.lat));
+            const diferenciaLatitud = latitudResultado - latitudUsuario;
+            const diferenciaLongitud = aRadianes(Number(resultado.lon) - ubicacionUsuario.longitude);
+            const a = Math.sin(diferenciaLatitud / 2) ** 2 +
+                Math.cos(latitudUsuario) * Math.cos(latitudResultado) * Math.sin(diferenciaLongitud / 2) ** 2;
+            return 2 * 6371 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        };
+
+        const seleccionarDireccion = (resultado) => {
+            const ubicacion = resultado.address || {};
+            direccion.value = [ubicacion.road, ubicacion.house_number].filter(Boolean).join(' ') || resultado.display_name;
+            campos.ciudad.value = obtenerCiudad(ubicacion);
+            campos.provincia.value = ubicacion.state || ubicacion.state_district || '';
+            campos.pais.value = ubicacion.country || '';
+            campos.codigoPostal.value = ubicacion.postcode || '';
+            ocultarSugerencias();
+        };
+
+        const mostrarSugerencias = (resultados) => {
+            const ordenados = ubicacionUsuario
+                ? [...resultados].sort((a, b) => calcularDistancia(a) - calcularDistancia(b))
+                : resultados;
+            sugerencias.replaceChildren();
+            ordenados.forEach((resultado) => {
+                const opcion = document.createElement('button');
+                opcion.type = 'button';
+                opcion.className = 'sugerencia-direccion';
+                opcion.role = 'option';
+                opcion.textContent = resultado.display_name;
+                opcion.addEventListener('click', () => seleccionarDireccion(resultado));
+                sugerencias.appendChild(opcion);
+            });
+            sugerencias.hidden = ordenados.length === 0;
+        };
+
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                ({ coords }) => {
+                    ubicacionUsuario = coords;
+                    if (resultadosActuales.length > 0) mostrarSugerencias(resultadosActuales);
+                },
+                () => {},
+                { enableHighAccuracy: false, maximumAge: 300000, timeout: 10000 }
+            );
+        }
+
+        direccion.addEventListener('input', () => {
+            clearTimeout(temporizador);
+            const consulta = direccion.value.trim();
+            if (consulta.length < 3) {
+                ocultarSugerencias();
+                return;
+            }
+            temporizador = setTimeout(async () => {
+                controlador?.abort();
+                controlador = new AbortController();
+                try {
+                    const parametros = new URLSearchParams({
+                        q: consulta,
+                        format: 'jsonv2',
+                        addressdetails: '1',
+                        limit: '5',
+                        countrycodes: 'ar'
+                    });
+                    const respuesta = await fetch(`https://nominatim.openstreetmap.org/search?${parametros}`, {
+                        signal: controlador.signal,
+                        headers: { Accept: 'application/json' }
+                    });
+                    if (!respuesta.ok) throw new Error('No se pudieron obtener sugerencias');
+                    resultadosActuales = await respuesta.json();
+                    mostrarSugerencias(resultadosActuales);
+                } catch (error) {
+                    if (error.name !== 'AbortError') ocultarSugerencias();
+                }
+            }, 700);
+        });
+
+        document.addEventListener('click', (evento) => {
+            if (!evento.target.closest('.direccion-autocompletar')) ocultarSugerencias();
+        });
+    })();
+
+    (() => {
+        const cuit = document.getElementById('cuit');
+        const telefono = document.getElementById('telefono');
+        const soloDigitos = (valor) => valor.replace(/\D/g, '');
+
+        const formatearCuit = (valor) => {
+            const digitos = soloDigitos(valor).slice(0, 11);
+            if (digitos.length <= 2) return digitos;
+            if (digitos.length <= 10) return `${digitos.slice(0, 2)}-${digitos.slice(2)}`;
+            return `${digitos.slice(0, 2)}-${digitos.slice(2, 10)}-${digitos.slice(10)}`;
+        };
+
+        cuit.value = formatearCuit(cuit.value);
+        telefono.value = soloDigitos(telefono.value);
+
+        cuit.addEventListener('input', () => {
+            cuit.value = formatearCuit(cuit.value);
+        });
+
+        telefono.addEventListener('input', () => {
+            telefono.value = soloDigitos(telefono.value).slice(0, 15);
+        });
+    })();
+</script>
+
+</body>
+</html>

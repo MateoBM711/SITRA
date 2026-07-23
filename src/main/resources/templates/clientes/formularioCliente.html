@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<head th:replace="~{fragments/layout :: head('Clientes')}"></head>
+
+<body class="sitra-layout">
+<nav th:replace="~{fragments/layout :: sidebar}"></nav>
+
+<div class="sitra-main sitra-main--collapsed">
+    <header th:replace="~{fragments/layout :: header('Clientes')}"></header>
+    <main class="sitra-content form-content" id="main-content">
+        <h1 th:text="${cliente.id != null && cliente.id > 0 ? 'Editar cliente' : 'Agregar cliente'}">Cliente</h1>
+
+    <form th:action="@{/clientes/guardar}" th:object="${cliente}" method="post">
+        <input type="hidden" th:field="*{id}">
+
+        <label for="razonSocial">Razon social<span class="form-required">*</span></label>
+        <input id="razonSocial" type="text" th:field="*{razonSocial}" required maxlength="100"
+               th:classappend="${#fields.hasErrors('razonSocial')} ? 'input-error'">
+        <span class="error-msg" th:if="${#fields.hasErrors('razonSocial')}" th:errors="*{razonSocial}">Error</span>
+
+        <label for="cuit">CUIT<span class="form-required">*</span></label>
+        <input id="cuit" type="text" th:field="*{cuit}"
+               required maxlength="13"
+               inputmode="numeric"
+               placeholder="XX-XXXXXXXX-X"
+               pattern="\d{2}-\d{8}-\d{1}"
+               title="El CUIT debe tener el formato XX-XXXXXXXX-X"
+               th:classappend="${#fields.hasErrors('cuit')} ? 'input-error'">
+        <span class="error-msg" th:if="${#fields.hasErrors('cuit')}" th:errors="*{cuit}">Error</span>
+
+        <label for="telefono">Telefono</label>
+        <input id="telefono" type="text" th:field="*{telefono}"
+               inputmode="numeric"
+               minlength="10"
+               maxlength="15"
+               pattern="\d{10,}"
+               title="El teléfono debe tener al menos 10 dígitos"
+               th:classappend="${#fields.hasErrors('telefono')} ? 'input-error'">
+        <span class="error-msg" th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}">Error</span>
+        <label for="email">Email</label>
+        <input id="email" type="email" th:field="*{email}">
+
+        <label for="direccion">Dirección</label>
+        <div class="direccion-autocompletar">
+            <input id="direccion" type="text" th:field="*{direccion}"
+                   autocomplete="off" aria-autocomplete="list" aria-controls="sugerencias-direccion"
+                   placeholder="Escriba calle, altura y ciudad">
+            <div id="sugerencias-direccion" class="sugerencias-direccion" role="listbox" hidden></div>
+        </div>
+
+        <div class="ubicacion-grid">
+            <div>
+                <label for="ciudad">Ciudad</label>
+                <input id="ciudad" type="text" th:field="*{ciudad}" required maxlength="100">
+            </div>
+            <div>
+                <label for="provincia">Provincia</label>
+                <input id="provincia" type="text" th:field="*{provincia}" required maxlength="100">
+            </div>
+            <div>
+                <label for="pais">País</label>
+                <input id="pais" type="text" th:field="*{pais}" required maxlength="100">
+            </div>
+            <div>
+                <label for="codigoPostal">Código postal</label>
+                <input id="codigoPostal" type="text" th:field="*{codigoPostal}" required maxlength="20">
+            </div>
+        </div>
+
+        <label for="tipoAfip">Tipo de Responsabilidad AFIP<span class="form-required">*</span></label>
+        <select id="tipoAfip" th:field="*{tipoAfip}" class="form-control" required>
+            <option value="">Seleccione una opción</option>
+            <option th:each="tipo : ${T(com.sitra.sitra.model.TipoResponsabilidadAfip).values()}"
+                    th:value="${tipo.name()}"
+                    th:text="${tipo.descripcion}">
+            </option>
+        </select>
+
+        <div class="acciones">
+            <button class="btn btn-guardar" type="submit">Guardar</button>
+            <a class="btn btn-volver" th:href="@{/clientes}">Volver</a>
+        </div>
+    </form>
+</main>
+</div>
+    <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+    <script>
+        (() => {
+            const direccion = document.getElementById('direccion');
+            const sugerencias = document.getElementById('sugerencias-direccion');
+            const campos = {
+                ciudad: document.getElementById('ciudad'),
+                provincia: document.getElementById('provincia'),
+                pais: document.getElementById('pais'),
+                codigoPostal: document.getElementById('codigoPostal')
+            };
+            let temporizador;
+            let controlador;
+            let ubicacionUsuario;
+            let resultadosActuales = [];
+
+            const obtenerCiudad = (direccion) => direccion.city || direccion.town || direccion.village ||
+                direccion.municipality || direccion.county || '';
+
+            const ocultarSugerencias = () => {
+                sugerencias.hidden = true;
+                sugerencias.replaceChildren();
+                resultadosActuales = [];
+            };
+
+            const calcularDistancia = (resultado) => {
+                if (!ubicacionUsuario) return 0;
+                const radioTierra = 6371;
+                const aLatitud = (grados) => grados * Math.PI / 180;
+                const latitudUsuario = aLatitud(ubicacionUsuario.latitude);
+                const latitudResultado = aLatitud(Number(resultado.lat));
+                const diferenciaLatitud = latitudResultado - latitudUsuario;
+                const diferenciaLongitud = aLatitud(Number(resultado.lon) - ubicacionUsuario.longitude);
+                const a = Math.sin(diferenciaLatitud / 2) ** 2 +
+                    Math.cos(latitudUsuario) * Math.cos(latitudResultado) * Math.sin(diferenciaLongitud / 2) ** 2;
+                return 2 * radioTierra * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            };
+
+            const seleccionarDireccion = (resultado) => {
+                const ubicacion = resultado.address || {};
+                direccion.value = [ubicacion.road, ubicacion.house_number].filter(Boolean).join(' ') || resultado.display_name;
+                campos.ciudad.value = obtenerCiudad(ubicacion);
+                campos.provincia.value = ubicacion.state || ubicacion.state_district || '';
+                campos.pais.value = ubicacion.country || '';
+                campos.codigoPostal.value = ubicacion.postcode || '';
+                ocultarSugerencias();
+            };
+
+            const mostrarSugerencias = (resultados) => {
+                const resultadosOrdenados = ubicacionUsuario
+                    ? [...resultados].sort((a, b) => calcularDistancia(a) - calcularDistancia(b))
+                    : resultados;
+                sugerencias.replaceChildren();
+                resultadosOrdenados.forEach((resultado) => {
+                    const opcion = document.createElement('button');
+                    opcion.type = 'button';
+                    opcion.className = 'sugerencia-direccion';
+                    opcion.role = 'option';
+                    opcion.textContent = resultado.display_name;
+                    opcion.addEventListener('click', () => seleccionarDireccion(resultado));
+                    sugerencias.appendChild(opcion);
+                });
+                sugerencias.hidden = resultadosOrdenados.length === 0;
+            };
+
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    ({ coords }) => {
+                        ubicacionUsuario = coords;
+                        if (resultadosActuales.length > 0) mostrarSugerencias(resultadosActuales);
+                    },
+                    () => {},
+                    { enableHighAccuracy: false, maximumAge: 300000, timeout: 10000 }
+                );
+            }
+
+            direccion.addEventListener('input', () => {
+                clearTimeout(temporizador);
+                const consulta = direccion.value.trim();
+                if (consulta.length < 3) {
+                    ocultarSugerencias();
+                    return;
+                }
+                temporizador = setTimeout(async () => {
+                    controlador?.abort();
+                    controlador = new AbortController();
+                    try {
+                        const parametros = new URLSearchParams({
+                            q: consulta,
+                            format: 'jsonv2',
+                            addressdetails: '1',
+                            limit: '5',
+                            countrycodes: 'ar'
+                        });
+                        const respuesta = await fetch(`https://nominatim.openstreetmap.org/search?${parametros}`, {
+                            signal: controlador.signal,
+                            headers: { Accept: 'application/json' }
+                        });
+                        if (!respuesta.ok) throw new Error('No se pudieron obtener sugerencias');
+                        resultadosActuales = await respuesta.json();
+                        mostrarSugerencias(resultadosActuales);
+                    } catch (error) {
+                        if (error.name !== 'AbortError') ocultarSugerencias();
+                    }
+                }, 700);
+            });
+
+            document.addEventListener('click', (evento) => {
+                if (!evento.target.closest('.direccion-autocompletar')) ocultarSugerencias();
+            });
+        })();
+        const cuit = document.getElementById('cuit');
+        const telefono = document.getElementById('telefono');
+
+        const soloDigitos = (valor) => valor.replace(/\D/g, '');
+
+        const formatearCuit = (valor) => {
+            const digitos = soloDigitos(valor).slice(0, 11);
+            const parte1 = digitos.slice(0, 2);
+            const parte2 = digitos.slice(2, 10);
+            const parte3 = digitos.slice(10, 11);
+
+            if (digitos.length <= 2) return parte1;
+            if (digitos.length <= 10) return `${parte1}-${parte2}`;
+            return `${parte1}-${parte2}-${parte3}`;
+        };
+
+        cuit.value = formatearCuit(cuit.value);
+        telefono.value = soloDigitos(telefono.value);
+
+        cuit.addEventListener('input', () => {
+            cuit.value = formatearCuit(cuit.value);
+        });
+
+        telefono.addEventListener('input', () => {
+            telefono.value = soloDigitos(telefono.value).slice(0, 15);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,200 @@
+/* ── Contenedor principal del formulario ────────────────────────── */
+main.form-content {
+    width: min(860px, calc(100% - 32px));
+    margin: 0 auto;
+    padding: var(--space-lg) 0 var(--space-xl);
+}
+
+
+/* ── Título H1 ──────────────────────────────────────────────────── */
+.form-content h1 {
+    margin: 0 0 var(--space-lg);
+    padding: var(--space-md) var(--space-lg);
+    background-color: var(--color-primary-container);
+    color: #ffffff;
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-2xl);
+    font-weight: 700;
+    box-shadow: var(--shadow-hero);
+}
+
+
+/* ── Secciones del formulario (fieldset) ────────────────────────── */
+.chofer-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+}
+
+.form-section {
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: var(--space-lg);
+    box-shadow: var(--shadow-card);
+}
+
+.form-section__title {
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--color-primary-container);
+    padding: 0 var(--space-xs);
+    margin-bottom: var(--space-md);
+    border-bottom: 2px solid var(--color-surface-container-high);
+    padding-bottom: var(--space-xs);
+    display: block;
+    width: 100%;
+}
+
+
+/* ── Grid de campos ─────────────────────────────────────────────── */
+.form-grid {
+    display: grid;
+    gap: var(--space-md) var(--space-lg);
+}
+
+.form-grid--2 {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+/* Campo que ocupa todo el ancho */
+.form-group--full {
+    grid-column: 1 / -1;
+}
+
+
+/* ── Grupo de campo individual ──────────────────────────────────── */
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+
+/* ── Etiquetas ──────────────────────────────────────────────────── */
+.form-label {
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    color: var(--color-primary-container);
+}
+
+.form-required {
+    color: var(--color-error);
+    margin-left: 2px;
+}
+
+
+/* ── Inputs ──────────────────────────────────────────────────────── */
+.form-input {
+    height: 40px;
+    padding: 0 var(--space-sm);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background-color: var(--color-surface);
+    font-family: var(--font-family);
+    font-size: var(--font-size-md);
+    color: var(--color-on-surface);
+    outline: none;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    width: 100%;
+}
+
+.form-input::placeholder {
+    color: var(--color-outline);
+}
+
+.form-input:focus {
+    border-color: var(--color-secondary);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16);
+}
+
+
+/* ── Hint / ayuda bajo el campo ─────────────────────────────────── */
+.form-hint {
+    font-size: var(--font-size-xs);
+    color: var(--color-outline);
+    line-height: 1.4;
+}
+
+
+/* ── Barra de acciones (Volver / Guardar) ───────────────────────── */
+.form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-sm);
+    padding-top: var(--space-xs);
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 10px var(--space-md);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-family);
+    font-size: var(--font-size-md);
+    font-weight: 700;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+}
+
+.btn-guardar {
+    background-color: var(--color-tertiary);  /* #22c55e */
+    color: #ffffff;
+    border-color: var(--color-tertiary);
+}
+
+.btn-guardar:hover {
+    background-color: #16a34a;
+    border-color: #16a34a;
+}
+
+.btn-volver {
+    background-color: var(--color-surface);
+    color: var(--color-primary-container);
+    border-color: var(--color-border);
+}
+
+.btn-volver:hover {
+    background-color: var(--color-surface-container);
+    border-color: var(--color-outline-variant);
+}
+
+
+/* ── Responsive: una columna en pantallas chicas ────────────────── */
+@media (max-width: 640px) {
+
+    main.form-content {
+        width: calc(100% - 24px);
+        padding: var(--space-md) 0;
+    }
+
+    .form-grid--2 {
+        grid-template-columns: 1fr;
+    }
+
+    .form-group--full {
+        grid-column: 1;
+    }
+
+    .form-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .btn {
+        justify-content: center;
+        width: 100%;
+    }
+}

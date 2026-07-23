@@ -1,0 +1,136 @@
+package com.sitra.sitra.controller;
+
+import com.sitra.sitra.model.Proveedor;
+import com.sitra.sitra.model.MovimientoProveedor;
+import com.sitra.sitra.repository.MovimientoProveedorRepository;
+import com.sitra.sitra.repository.ProveedorRepository;
+import com.sitra.sitra.service.ProveedorService;
+import jakarta.transaction.Transactional;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+import java.math.BigDecimal;
+
+/* ENDPOINTS
+*           /proveedores --> muestra lista de proveedores
+* */
+@Controller
+@RequestMapping("/proveedores")
+public class ProveedorController {
+    private final ProveedorRepository proveedorRepository;
+    private final ProveedorService proveedorService;
+    private final MovimientoProveedorRepository movimientoProveedorRepository;
+
+    @Autowired
+    public ProveedorController(ProveedorRepository proveedorRepository, ProveedorService proveedorService,
+                               MovimientoProveedorRepository movimientoProveedorRepository){
+        this.proveedorRepository = proveedorRepository;
+        this.proveedorService = proveedorService;
+        this.movimientoProveedorRepository = movimientoProveedorRepository;
+    }
+
+    @GetMapping
+    public String listarProveedores(Model model){
+        model.addAttribute("proveedores", proveedorRepository.findAllByOrderByActivoDescRazonSocialAsc());
+        model.addAttribute("saldoTotal", proveedorService.calcularSaldoTotalFormateado());
+        return "proveedores/listaProveedores";
+    }
+
+    @GetMapping("/detalle/{cuit}")
+    public String verDetalle(@PathVariable String cuit, Model model) {
+        model.addAttribute("proveedor", proveedorRepository.findById(cuit).orElseThrow());
+        model.addAttribute("movimientos", movimientoProveedorRepository.findByProveedorCuitOrderByFechaDescIdDesc(cuit));
+        return "proveedores/detalleProveedor";
+    }
+
+    @PostMapping("/detalle/{cuit}/movimientos")
+    @ResponseBody
+    public MovimientoProveedorResponse registrarMovimiento(@PathVariable String cuit,
+                                                            @RequestParam(name = "tipo") String tipo,
+                                                            @RequestParam(name = "monto", required = false) BigDecimal monto) {
+        MovimientoProveedor movimiento = proveedorService.registrarMovimiento(cuit, tipo, monto);
+        return new MovimientoProveedorResponse(
+                movimiento.getFechaFormateada(),
+                movimiento.getTipoDescripcion(),
+                movimiento.getTipoClase(),
+                movimiento.getMontoFormateado(),
+                movimiento.getMontoClase(),
+                movimiento.getSaldoPosteriorFormateado(),
+                movimiento.getSaldoPosterior()
+        );
+    }
+
+    public record MovimientoProveedorResponse(String fecha, String tipo, String tipoClase, String monto,
+                                              String montoClase, String saldo, BigDecimal saldoActual) {
+    }
+
+    @GetMapping("/nuevo")
+    public String mostrarFormularioNuevo(Model model) {
+        model.addAttribute("proveedor", new Proveedor());
+        return "proveedores/formularioProveedor";
+    }
+
+    @GetMapping("/editar/{cuit}")
+    public String mostrarFormularioEditar(@PathVariable String cuit, Model model) {
+        Proveedor proveedor = proveedorRepository.findById(cuit).orElseThrow();
+        model.addAttribute("proveedor", proveedor);
+        return "proveedores/formularioProveedor";
+    }
+
+    @PostMapping("/guardar")
+    @Transactional
+    public String guardarProveedor(@ModelAttribute("proveedor") Proveedor proveedor,
+                                   @RequestParam(required = false) String cuitOriginal) {
+        if (cuitOriginal != null && !cuitOriginal.isBlank()) {
+            Proveedor proveedorActual = proveedorRepository.findById(cuitOriginal).orElseThrow();
+            proveedor.setActivo(proveedorActual.isActivo());
+            proveedor.setSaldoActual(proveedorActual.getSaldoActual());
+
+            // El CUIT es la clave primaria: se actualiza la entidad existente para
+            // evitar que una edición termine insertando un proveedor nuevo.
+            proveedorActual.setRazonSocial(proveedor.getRazonSocial());
+            proveedorActual.setDireccion(proveedor.getDireccion());
+            proveedorActual.setCiudad(proveedor.getCiudad());
+            proveedorActual.setProvincia(proveedor.getProvincia());
+            proveedorActual.setPais(proveedor.getPais());
+            proveedorActual.setCodigoPostal(proveedor.getCodigoPostal());
+            proveedorActual.setTelefono(proveedor.getTelefono());
+            proveedorActual.setEmail(proveedor.getEmail());
+            proveedorActual.setSaldoLimite(proveedor.getSaldoLimite());
+            if (!cuitOriginal.equals(proveedor.getCuit())) {
+                proveedorRepository.delete(proveedorActual);
+                proveedorRepository.save(proveedor);
+            } else {
+                proveedorRepository.save(proveedorActual);
+            }
+        } else {
+            proveedor.setActivo(true);
+            if (proveedor.getSaldoActual() == null) {
+                proveedor.setSaldoActual(BigDecimal.ZERO);
+            }
+            proveedorRepository.save(proveedor);
+        }
+        return "redirect:/proveedores";
+    }
+
+    @PostMapping("/eliminar/{cuit}")
+    public String eliminarProveedor(@PathVariable String cuit) {
+        proveedorRepository.findById(cuit).ifPresent(proveedor -> {
+            proveedor.setActivo(false);
+            proveedorRepository.save(proveedor);
+        });
+
+        return "redirect:/proveedores";
+    }
+    // Reactivación de un proveedor dado de baja lógica
+    @PostMapping("/reactivar/{cuit}")
+    public String reactivarProveedor(@PathVariable String cuit) {
+        proveedorRepository.findById(cuit).ifPresent(proveedor -> {
+            proveedor.setActivo(true);
+            proveedorRepository.save(proveedor);
+        });
+
+        return "redirect:/proveedores";
+    }
+}

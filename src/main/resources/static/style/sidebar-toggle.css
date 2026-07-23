@@ -1,0 +1,108 @@
+:root {
+    --sitra-sidebar-collapsed-width: 72px;
+}
+
+.sitra-sidebar {
+    transition: width 0.25s ease, transform 0.25s ease;
+    overflow-x: hidden;
+}
+
+.sitra-main {
+    transition: margin-left 0.25s ease;
+}
+
+/* ---------- Botón hamburguesa (header) ---------- */
+.sidebar__link--toggle {
+    width: 100%;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    font: inherit;
+}
+
+.sidebar__link--toggle:hover {
+    background-color: rgba(255,255,255,.10);
+    color: #ffffff;
+}
+
+.sidebar__link--toggle:focus-visible {
+    outline: 2px solid rgba(255,255,255,.45);
+    outline-offset: 2px;
+}
+
+/* ---------- Escritorio: sidebar colapsada a solo íconos ---------- */
+.sitra-sidebar--collapsed {
+    width: var(--sitra-sidebar-collapsed-width);
+}
+
+.sitra-sidebar--collapsed .sidebar__logo-text,
+.sitra-sidebar--collapsed .sidebar__section-label,
+.sitra-sidebar--collapsed .sidebar__user-info,
+.sitra-sidebar--collapsed .sidebar__link span:not(.sidebar__link-icon) {
+    display: none;
+}
+
+.sitra-sidebar--collapsed .sidebar__link {
+    justify-content: center;
+}
+
+.sitra-sidebar--collapsed .sidebar__user {
+    justify-content: center;
+}
+.sitra-sidebar--collapsed .sidebar__logout-form {
+    display: none;
+}
+.sitra-main--collapsed {
+    margin-left: var(--sitra-sidebar-collapsed-width) !important;
+}
+
+/* ---------- Overlay (sólo visible en mobile) ---------- */
+.sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    z-index: 40;
+}
+
+.sidebar-overlay--visible {
+    display: block;
+}
+
+/* ---------- Mobile: sidebar como panel deslizable ---------- */
+@media (max-width: 991px) {
+    .header__menu-toggle {
+        display: inline-flex;
+    }
+
+    .sitra-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        transform: translateX(-100%);
+        z-index: 50;
+        width: 260px;
+    }
+
+    .sitra-sidebar--collapsed {
+        width: 260px; /* en mobile no aplica el modo íconos */
+    }
+
+    .sitra-sidebar--collapsed .sidebar__logo-text,
+    .sitra-sidebar--collapsed .sidebar__section-label,
+    .sitra-sidebar--collapsed .sidebar__user-info,
+    .sitra-sidebar--collapsed .sidebar__link span:not(.sidebar__link-icon) {
+        display: inline;
+    }
+
+    .sitra-sidebar--mobile-open {
+        transform: translateX(0);
+    }
+
+    .sitra-main,
+    .sitra-main--collapsed {
+        margin-left: 0 !important;
+    }
+}

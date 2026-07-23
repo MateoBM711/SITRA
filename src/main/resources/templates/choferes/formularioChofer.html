@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<!--
+  SITRA – Truck Management System
+  Módulo : Choferes
+  Vista  : Formulario (Alta / Edición)
+  Ruta   : src/main/resources/templates/choferes/formularioChofer.html
+  Objeto : Chofer chofer  (model attribute)
+  Endpoints:
+    GET  /choferes/nuevo         → alta   (chofer vacío)
+    GET  /choferes/editar/{id}   → edición (chofer cargado)
+    POST /choferes/guardar       → procesa y redirige a /choferes
+-->
+
+<head th:replace="~{fragments/layout :: head(${chofer.id != null ? 'Editar Chofer' : 'Nuevo Chofer'})}"></head>
+
+<body class="sitra-layout">
+
+<nav th:replace="~{fragments/layout :: sidebar}"></nav>
+
+<div class="sitra-main">
+
+    <header th:replace="~{fragments/layout :: header(${chofer.id != null ? 'Editar Chofer' : 'Nuevo Chofer'})}"></header>
+
+    <main class="sitra-content form-content" id="main-content">
+
+        <!-- Título de sección -->
+        <h1 th:text="${chofer.id != null ? 'Editar Chofer' : 'Nuevo Chofer'}">
+            Chofer
+        </h1>
+
+        <!-- ── Formulario principal ── -->
+        <form th:action="@{/choferes/guardar}"
+              th:object="${chofer}"
+              method="post"
+              class="chofer-form"
+              novalidate>
+
+            <!-- CSRF token (Spring Security) -->
+            <th:block th:if="${_csrf != null}">
+                <input type="hidden"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}" />
+            </th:block>
+
+            <input type="hidden" th:field="*{id}">
+
+            <!-- ── Sección: Datos del chofer ── -->
+            <fieldset class="form-section">
+                <div class="form-grid form-grid--2">
+
+                    <!-- Nombre -->
+                    <div class="form-group">
+                        <label for="nombre" class="form-label">
+                            Nombre y Apellido<span class="form-required">*</span>
+                        </label>
+                        <input id="nombre"
+                               type="text"
+                               th:field="*{nombre}"
+                               class="form-input"
+                               placeholder="Juan Pérez"
+                               required
+                               maxlength="50" />
+                    </div>
+
+                    <!-- DNI -->
+                    <div class="form-group">
+                        <label for="dni" class="form-label">
+                            DNI <span class="form-required">*</span>
+                        </label>
+                        <input id="dni"
+                               type="text"
+                               th:field="*{dni}"
+                               class="form-input"
+                               placeholder="30123456"
+                               required
+                               maxlength="10" />
+                    </div>
+
+                    <!-- Teléfono -->
+                    <div class="form-group">
+                        <label for="telefono" class="form-label">Teléfono</label>
+                        <input id="telefono"
+                               type="tel"
+                               th:field="*{telefono}"
+                               class="form-input"
+                               placeholder="+54 11 1234-5678" />
+                    </div>
+
+                    <!-- Domicilio -->
+                    <div class="form-group">
+                        <label for="domicilio" class="form-label">Domicilio</label>
+                        <input id="domicilio"
+                               type="text"
+                               th:field="*{domicilio}"
+                               class="form-input"
+                               placeholder="Calle 123" />
+                    </div>
+
+                </div>
+            </fieldset>
+
+            <!-- ── Acciones ── -->
+            <div class="form-actions">
+                <a th:href="@{/choferes}" class="btn btn-volver">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15"
+                         viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                         aria-hidden="true">
+                        <polyline points="15 18 9 12 15 6"/>
+                    </svg>
+                    Volver
+                </a>
+                <button type="submit" class="btn btn-guardar">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15"
+                         viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                         aria-hidden="true">
+                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                        <polyline points="17 21 17 13 7 13 7 21"/>
+                        <polyline points="7 3 7 8 15 8"/>
+                    </svg>
+                    Guardar
+                </button>
+            </div>
+
+        </form>
+
+    </main>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+</body>
+</html>

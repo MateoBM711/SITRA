@@ -1,0 +1,83 @@
+flowchart TD
+
+    A[Usuario]
+
+    B["GET /proveedores"]
+
+    C["ProveedorController"]
+
+    D["ProveedorService"]
+
+    E["ProveedorRepository"]
+
+    F[("Base de Datos")]
+
+    G["listaProveedores.html"]
+
+    A --> B
+
+    B --> C
+
+    C --> D
+
+    D --> E
+
+    E --> F
+
+    F --> E
+
+    E --> D
+
+    D --> C
+
+    C --> G
+
+    G --> A
+
+    %% Alta
+
+    H["GET /proveedores/nuevo"]
+
+    I["formularioProveedor.html"]
+
+    J["POST /proveedores/guardar"]
+
+    K["Guardar Proveedor"]
+
+    C --> H
+
+    H --> I
+
+    I --> J
+
+    J --> C
+
+    C --> K
+
+    K --> D
+
+    D --> E
+
+    E --> F
+
+    C -->|"redirect:/proveedores"| B
+
+    %% Baja lógica
+
+    L["POST /proveedores/eliminar/{cuit}"]
+
+    M["activo = false"]
+
+    A --> L
+
+    L --> C
+
+    C --> M
+
+    M --> D
+
+    D --> E
+
+    E --> F
+
+    C -->|"redirect:/proveedores"| B

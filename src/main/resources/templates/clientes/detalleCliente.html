@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+
+<head>
+    <th:block th:replace="~{fragments/layout :: head('Clientes')}"></th:block>
+    <link rel="stylesheet" th:href="@{/style/clientes/detalleCliente.css}" />
+</head>
+
+<body class="sitra-layout">
+
+<!-- Sidebar compartido -->
+<nav th:replace="~{fragments/layout :: sidebar}"></nav>
+
+<!-- Área principal -->
+<div class="sitra-main">
+
+    <!-- Header compartido -->
+    <header th:replace="~{fragments/layout :: header('Clientes')}"></header>
+
+    <!-- ── Contenido de la página ── -->
+    <main class="sitra-content" id="main-content">
+
+        <!-- Banner título de sección -->
+        <div class="banner-container">
+            <div class="page-banner">
+                <div class="page-banner__text">
+                    <h2 class="page-banner__title" th:text="${cliente.razonSocial}">Empresa S.A.</h2>
+                    <p class="page-banner__subtitle">Detalle completo del cliente registrado en el sistema.</p>
+                </div>
+            </div>
+            <div class="saldo-total-container">
+                <span class="saldo-label">Saldo Actual:</span>
+                <span id="saldo-principal" class="saldo-valor"
+                      th:classappend="${cliente.saldoActual != null and cliente.saldoActual.signum() > 0} ? 'saldo-valor--a-favor' : (${cliente.saldoActual != null and cliente.saldoActual.signum() < 0} ? 'saldo-valor--deudor' : '')"
+                      th:text="${cliente.saldoActualFormateado}">$ 450.230,00</span>
+            </div>
+        </div>
+
+        <!-- Tarjeta contenedora del detalle -->
+        <div class="data-card detalle-card">
+
+            <!-- Barra superior: estado + acciones -->
+            <div class="data-card__toolbar">
+                <div class="toolbar__actions">
+                    <a th:href="@{/clientes/editar/{id}(id=${cliente.id})}" class="btn btn--secondary">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15"
+                             viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                             aria-hidden="true">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                        </svg>
+                        Editar
+                    </a>
+                    <a th:href="@{/clientes}" class="btn btn--outline">Volver al listado</a>
+                </div>
+            </div>
+
+            <!-- Grilla de secciones con los datos del cliente -->
+            <div class="detalle-grid">
+
+                <section class="detalle-seccion">
+                    <h3 class="detalle-seccion__titulo">Datos generales</h3>
+                    <dl class="detalle-lista">
+                        <div class="detalle-item">
+                            <dt>Razón Social</dt>
+                            <dd th:text="${cliente.razonSocial}">-</dd>
+                        </div>
+                        <div class="detalle-item">
+                            <dt>CUIT</dt>
+                            <dd th:text="${cliente.cuit}">-</dd>
+                        </div>
+                        <div class="detalle-item">
+                            <dt>Tipo de Responsabilidad AFIP</dt>
+                            <dd th:text="${cliente.tipoAfip != null ? cliente.tipoAfip.descripcion : '-'}">-</dd>
+                        </div>
+                    </dl>
+                </section>
+
+                <section class="detalle-seccion">
+                    <h3 class="detalle-seccion__titulo">Contacto</h3>
+                    <dl class="detalle-lista">
+                        <div class="detalle-item">
+                            <dt>Teléfono</dt>
+                            <dd th:text="${cliente.telefono ?: '-'}">-</dd>
+                        </div>
+                        <div class="detalle-item">
+                            <dt>Email</dt>
+                            <dd th:text="${cliente.email ?: '-'}">-</dd>
+                        </div>
+                    </dl>
+                </section>
+
+                <section class="detalle-seccion">
+                    <h3 class="detalle-seccion__titulo">Ubicación</h3>
+                    <dl class="detalle-lista">
+                        <div class="detalle-item">
+                            <dt>Dirección</dt>
+                            <dd th:text="${cliente.direccion ?: '-'}">-</dd>
+                        </div>
+                        <div class="detalle-item">
+                            <dt>Ciudad</dt>
+                            <dd th:text="${cliente.ciudad ?: '-'}">-</dd>
+                        </div>
+                        <div class="detalle-item">
+                            <dt>Provincia</dt>
+                            <dd th:text="${cliente.provincia ?: '-'}">-</dd>
+                        </div>
+                        <div class="detalle-item">
+                            <dt>País</dt>
+                            <dd th:text="${cliente.pais ?: '-'}">-</dd>
+                        </div>
+                        <div class="detalle-item">
+                            <dt>Código Postal</dt>
+                            <dd th:text="${cliente.codigoPostal ?: '-'}">-</dd>
+                        </div>
+                    </dl>
+                </section>
+
+                <section class="detalle-seccion">
+                    <h3 class="detalle-seccion__titulo">Cuenta corriente</h3>
+                    <dl class="detalle-lista">
+                        <div class="detalle-item">
+                            <dt>Saldo Actual</dt>
+                            <dd id="saldo-detalle"
+                                th:classappend="${cliente.saldoActual != null and cliente.saldoActual.signum() > 0} ? 'saldo-valor--a-favor' : (${cliente.saldoActual != null and cliente.saldoActual.signum() < 0} ? 'saldo-valor--deudor' : '')"
+                                th:text="${cliente.saldoActualFormateado}">$ 450.230,00</dd>
+                        </div>
+                        <div class="detalle-item">
+                            <dt>Estado</dt>
+                            <dd>
+                                <span class="badge"
+                                      th:classappend="${cliente.activo} ? 'badge--active' : 'badge--inactive'"
+                                      th:text="${cliente.activo} ? 'Activo' : 'Inactivo'">Activo</span>
+                            </dd>
+                        </div>
+                    </dl>
+                        <div class="detalle-seccion_acciones" style="justify-content: end">
+                            <button id="abrir-modal-saldo" type="button" class="btn btn--primary">Cargar saldo</button>
+                        </div>
+
+
+                </section>
+
+            </div>
+            <!-- /detalle-grid -->
+
+            <section class="historial-movimientos" aria-labelledby="historial-titulo">
+                <div class="historial-movimientos__encabezado">
+                    <div>
+                        <h3 id="historial-titulo">Historial de movimientos</h3>
+                    </div>
+                </div>
+                <div class="historial-movimientos__tabla-contenedor">
+                    <table class="historial-movimientos__tabla">
+                        <thead>
+                        <tr>
+                            <th scope="col">Fecha</th>
+                            <th scope="col">Tipo</th>
+                            <th scope="col">Factura</th>
+                            <th scope="col">Monto</th>
+                            <th scope="col">Saldo</th>
+                        </tr>
+                        </thead>
+                        <tbody id="historial-movimientos-body">
+                        <tr th:each="movimiento : ${movimientos}">
+                            <td th:text="${movimiento.fechaFormateada}">12/07/2026</td>
+                            <td><span class="movimiento-tipo" th:classappend="${movimiento.tipoClase}"
+                                      th:text="${movimiento.tipoDescripcion}">Factura de venta</span></td>
+                            <td th:text="${movimiento.comprobante}">FCV-0001-00004821</td>
+                            <td th:class="${movimiento.montoClase}" th:text="${movimiento.montoFormateado}">-$ 85.400,00</td>
+                            <td th:text="${movimiento.saldoPosteriorFormateado}">$ 0,00</td>
+                        </tr>
+                        <tr id="historial-vacio" th:if="${#lists.isEmpty(movimientos)}">
+                            <td colspan="5" class="historial-movimientos__vacio">
+                                Todavía no se registraron movimientos.
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </div>
+        <!-- /data-card -->
+
+    </main>
+</div>
+<!-- /sitra-main -->
+
+<div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+    <div class="modal-dialog">
+        <div class="modal-dialog__encabezado">
+            <div>
+                <p class="modal-dialog__eyebrow">Cuenta corriente</p>
+                <h2 id="modal-titulo">Registrar movimiento</h2>
+            </div>
+            <button id="cerrar-modal" type="button" class="modal-dialog__cerrar" aria-label="Cerrar">&times;</button>
+        </div>
+        <form id="form-movimiento" class="modal-form" th:attr="data-cliente-id=${cliente.id}">
+            <fieldset>
+                <legend>Tipo de movimiento</legend>
+                <div class="form-tipo-movimiento">
+                <label class="modal-radio"><input type="radio" name="tipoMovimiento" value="cobro-parcial" checked> Cobro parcial</label>
+                <label class="modal-radio"><input type="radio" name="tipoMovimiento" value="factura-venta"> Factura de venta</label>
+                <label class="modal-radio"><input type="radio" name="tipoMovimiento" value="cobro-total"> Cobro total</label>
+                </div>
+            </fieldset>
+            <label class="modal-campo" for="monto-movimiento">
+                <span>Monto</span>
+                <input id="monto-movimiento" name="monto" type="text" inputmode="decimal" autocomplete="off" placeholder="$ 0,00" required>
+            </label>
+            <p id="ayuda-monto" class="modal-form__ayuda"></p>
+            <div id="datos-factura" class="modal-factura hidden" aria-hidden="true">
+                <label class="modal-campo" for="tipo-factura">
+                    <span>Tipo de factura</span>
+                    <select id="tipo-factura" name="tipoFactura">
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                        <option value="C">C</option>
+                    </select>
+                </label>
+                <label class="modal-campo" for="numero-factura">
+                    <span>Número de factura <small>(opcional)</small></span>
+                    <input id="numero-factura" name="numeroFactura" type="text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="00001-00000123">
+                </label>
+            </div>
+            <div class="modal-form__acciones">
+                <button id="cancelar-modal" type="button" class="btn btn--outline">Cancelar</button>
+                <button type="submit" class="btn btn--primary">Registrar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Scripts compartidos -->
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+<script th:src="@{/js/clientes/detalleCliente.js}"></script>
+
+</body>
+</html>

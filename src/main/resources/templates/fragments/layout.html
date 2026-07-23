@@ -1,0 +1,326 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+
+<!--
+  ╔══════════════════════════════════════════════════════════════════╗
+  ║  SITRA – Truck Management System                                 ║
+  ║  Fragment: layout                                                ║
+  ║  Generado desde: Dashboard - SITRA (Stitch)                     ║
+  ║                                                                  ║
+  ║  Design tokens (Stitch design system):                          ║
+  ║    Primary:    #00236f / #1e3a8a                                 ║
+  ║    Secondary:  #0058be / #2170e4                                 ║
+  ║    Tertiary:   #22c55e (success/add)                             ║
+  ║    Background: #F8FAFC                                           ║
+  ║    Surface:    #FFFFFF                                           ║
+  ║    Font:       Hanken Grotesk 400/700/800                        ║
+  ║    Radius:     8px containers · 6px inputs/btns                  ║
+  ╚══════════════════════════════════════════════════════════════════╝
+-->
+
+
+<!-- ════════════════════════════════════════════════════════════════
+     FRAGMENT: head
+     Parámetro: pageTitle (String) — título de la pestaña del navegador
+     ════════════════════════════════════════════════════════════════ -->
+<head th:fragment="head(pageTitle)">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="SITRA – Sistema de Gestión de Flotas de Camiones" />
+    <title th:text="${pageTitle} + ' · SITRA'">SITRA</title>
+
+    <!-- Fuente del design system: Hanken Grotesk (weights 400 · 700 · 800) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+    <link rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;700;800&display=swap" />
+
+    <!-- Estilos principales de la aplicacion -->
+    <link rel="stylesheet" href="/style/layout.css" th:href="@{/style/layout.css}" />
+    <link rel="stylesheet" href="/style/clientes/listaClientes.css" th:href="@{/style/clientes/listaClientes.css}" />
+    <link rel="stylesheet" href="/style/clientes/formularioCliente.css" th:href="@{/style/clientes/formularioCliente.css}" />
+    <link rel="stylesheet" href="/style/proveedores/listaProveedores.css" th:href="@{/style/proveedores/listaProveedores.css}" />
+    <link rel="stylesheet" href="/style/proveedores/formularioProveedor.css" th:href="@{/style/proveedores/formularioProveedor.css}" />
+    <link rel="stylesheet" href="/style/sidebar-toggle.css" th:href="@{/style/sidebar-toggle.css}" />
+    <link rel="stylesheet" href="/style/choferes/listaChoferes.css" th:href="@{/style/choferes/listaChoferes.css}" />
+    <!-- Design tokens del sistema como CSS custom properties -->
+</head>
+
+
+<!-- ════════════════════════════════════════════════════════════════
+     FRAGMENT: sidebar
+     Sin parametros.
+     Estado activo: detectado automaticamente via requestURI.
+     ════════════════════════════════════════════════════════════════ -->
+<th:block th:fragment="sidebar">
+    <nav id="sitraSidebar" class="sitra-sidebar sitra-sidebar--collapsed" aria-label="Navegación principal">
+
+        <!-- ── Marca ── -->
+        <div class="sidebar__brand">
+            <a th:href="@{/dashboard}" class="sidebar__logo-link">
+                <svg class="sidebar__logo-icon" xmlns="http://www.w3.org/2000/svg"
+                     width="26" height="26" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="1" y="3" width="15" height="13" rx="2"/>
+                    <path d="M16 8h4l3 5v3h-7V8z"/>
+                    <circle cx="5.5" cy="18.5" r="2.5"/>
+                    <circle cx="18.5" cy="18.5" r="2.5"/>
+                </svg>
+                <span class="sidebar__logo-text">SITRA</span>
+            </a>
+        </div>
+
+        <!-- ── Navegacion principal ── -->
+        <ul class="sidebar__nav" role="list">
+
+            <!-- Botón para desplegar/colapsar la sidebar -->
+            <li class="sidebar__nav-item">
+                <button id="sidebarToggle"
+                        class="sidebar__link sidebar__link--toggle"
+                        type="button"
+                        aria-label="Alternar menú de navegación"
+                        aria-controls="sitraSidebar"
+                        aria-expanded="false">
+                    <svg class="sidebar__link-icon" xmlns="http://www.w3.org/2000/svg"
+                         width="17" height="17" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="3" y1="6" x2="21" y2="6"/>
+                        <line x1="3" y1="12" x2="21" y2="12"/>
+                        <line x1="3" y1="18" x2="21" y2="18"/>
+                    </svg>
+                    <span>Menú</span>
+                </button>
+            </li>
+
+            <!-- Dashboard -->
+            <li class="sidebar__nav-item">
+                <a th:href="@{/dashboard}"
+                   th:classappend="${#strings.contains(currentUri, '/dashboard')} ? 'sidebar__link--active'"
+                   class="sidebar__link">
+                    <svg class="sidebar__link-icon" xmlns="http://www.w3.org/2000/svg"
+                         width="17" height="17" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="7" height="7" rx="1"/>
+                        <rect x="14" y="3" width="7" height="7" rx="1"/>
+                        <rect x="14" y="14" width="7" height="7" rx="1"/>
+                        <rect x="3" y="14" width="7" height="7" rx="1"/>
+                    </svg>
+                    <span>Dashboard</span>
+                </a>
+            </li>
+
+            <!-- Flota -->
+            <li class="sidebar__nav-item">
+                <p class="sidebar__section-label">Flota</p>
+            </li>
+
+            <!-- Camiones -->
+            <li class="sidebar__nav-item">
+                <a th:href="@{/camiones}"
+                   th:classappend="${#strings.contains(currentUri, '/camiones')} ? 'sidebar__link--active'"
+                   class="sidebar__link">
+                    <svg class="sidebar__link-icon" xmlns="http://www.w3.org/2000/svg"
+                         width="17" height="17" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="1" y="3" width="15" height="13" rx="2"/>
+                        <path d="M16 8h4l3 5v3h-7V8z"/>
+                        <circle cx="5.5" cy="18.5" r="2.5"/>
+                        <circle cx="18.5" cy="18.5" r="2.5"/>
+                    </svg>
+                    <span>Camiones</span>
+                </a>
+            </li>
+
+            <!-- Choferes -->
+            <li class="sidebar__nav-item">
+                <a th:href="@{/choferes}"
+                   th:classappend="${#strings.contains(currentUri, '/choferes')} ? 'sidebar__link--active'"
+                   class="sidebar__link">
+                    <svg class="sidebar__link-icon" xmlns="http://www.w3.org/2000/svg"
+                         width="17" height="17" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                    <span>Choferes</span>
+                </a>
+            </li>
+
+            <!-- Viajes -->
+            <li class="sidebar__nav-item">
+                <a th:href="@{/viajes}"
+                   th:classappend="${#strings.contains(currentUri, '/viajes')} ? 'sidebar__link--active'"
+                   class="sidebar__link">
+                    <svg class="sidebar__link-icon" xmlns="http://www.w3.org/2000/svg"
+                         width="17" height="17" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 12h18"/>
+                        <path d="M3 6l9-3 9 3"/>
+                        <path d="M3 18l9 3 9-3"/>
+                    </svg>
+                    <span>Viajes</span>
+                </a>
+            </li>
+
+            <!-- Administracion -->
+            <li class="sidebar__nav-item">
+                <p class="sidebar__section-label">Administración</p>
+            </li>
+
+            <!-- Clientes -->
+            <li class="sidebar__nav-item">
+                <a th:href="@{/clientes}"
+                   th:classappend="${#strings.contains(currentUri, '/clientes')} ? 'sidebar__link--active'"
+                   class="sidebar__link">
+                    <svg class="sidebar__link-icon" xmlns="http://www.w3.org/2000/svg"
+                         width="17" height="17" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                        <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                    <span>Clientes</span>
+                </a>
+            </li>
+
+            <!-- Proveedores -->
+            <li class="sidebar__nav-item">
+                <a th:href="@{/proveedores}"
+                   th:classappend="${#strings.contains(currentUri, '/proveedores')} ? 'sidebar__link--active'"
+                   class="sidebar__link">
+                    <svg class="sidebar__link-icon" xmlns="http://www.w3.org/2000/svg"
+                         width="17" height="17" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                        <polyline points="9 22 9 12 15 12 15 22"/>
+                    </svg>
+                    <span>Proveedores</span>
+                </a>
+            </li>
+
+            <!-- Cheques -->
+            <li class="sidebar__nav-item">
+                <a th:href="@{/cheques}"
+                   th:classappend="${#strings.contains(currentUri, '/cheques')} ? 'sidebar__link--active'"
+                   class="sidebar__link">
+                    <svg class="sidebar__link-icon" xmlns="http://www.w3.org/2000/svg"
+                         width="17" height="17" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="2" y="5" width="20" height="14" rx="2"/>
+                        <line x1="2" y1="10" x2="22" y2="10"/>
+                        <line x1="6" y1="14" x2="10" y2="14"/>
+                    </svg>
+                    <span>Cheques</span>
+                </a>
+            </li>
+
+        </ul>
+
+        <!-- ── Footer: usuario + logout ── -->
+        <div class="sidebar__footer">
+            <div class="sidebar__user">
+                <div class="sidebar__user-avatar" aria-hidden="true">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                         viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                        <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                </div>
+                <div class="sidebar__user-info">
+                <span class="sidebar__user-name"
+                      th:text="${session.usuario?.nombre ?: 'Usuario'}">Usuario</span>
+                    <span class="sidebar__user-role"
+                          th:text="${session.usuario?.rol ?: 'Administrador'}">Administrador</span>
+                </div>
+            </div>
+
+            <form th:action="@{/logout}" method="post" class="sidebar__logout-form">
+                <th:block th:if="${_csrf != null}">
+                    <input type="hidden"
+                           th:name="${_csrf.parameterName}"
+                           th:value="${_csrf.token}" />
+                </th:block>
+                <button type="submit" class="sidebar__logout-btn" title="Cerrar sesión">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                         viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                         aria-hidden="true">
+                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/>
+                        <line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                    <span class="sr-only">Cerrar sesión</span>
+                </button>
+            </form>
+        </div>
+
+    </nav>
+
+    <!-- Overlay que oscurece el contenido cuando la sidebar está abierta en mobile -->
+    <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
+
+</th:block>
+
+
+<!-- ════════════════════════════════════════════════════════════════
+     FRAGMENT: header
+     Parametro: pageTitle (String) — titulo visible en la barra superior
+     ════════════════════════════════════════════════════════════════ -->
+<header th:fragment="header(pageTitle)" class="sitra-header" role="banner">
+
+    <!-- Titulo de la seccion -->
+    <div class="header__title-block">
+        <h1 class="header__page-title" th:text="${pageTitle}">Página</h1>
+    </div>
+
+    <!-- Controles del lado derecho -->
+    <div class="header__actions">
+
+        <!-- Notificaciones -->
+        <button class="header__icon-btn" type="button" aria-label="Notificaciones">
+            <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17"
+                 viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                 aria-hidden="true">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+        </button>
+
+        <!-- Avatar de usuario -->
+        <button class="header__avatar-btn" type="button"
+                aria-label="Menú de perfil" aria-haspopup="true">
+                <span class="header__avatar-initials"
+                      th:text="${session.usuario == null or session.usuario.nombre == null or #strings.isEmpty(#strings.trim(session.usuario.nombre)) ? 'U' : #strings.substring(#strings.trim(session.usuario.nombre), 0, 1)}">U</span>
+        </button>
+
+    </div>
+
+</header>
+
+
+<!-- ════════════════════════════════════════════════════════════════
+     FRAGMENT: scripts
+     Scripts comunes al pie del <body>.
+     Sin parametros.
+     ════════════════════════════════════════════════════════════════ -->
+<th:block th:fragment="scripts">
+    <!-- ── Sidebar desplegable ── -->
+    <script th:src="@{/js/sidebar-toggle.js}"></script>
+</th:block>
+
+
+</html>
+

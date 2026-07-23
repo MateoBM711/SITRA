@@ -1,0 +1,83 @@
+flowchart TD
+
+    A[Usuario]
+
+    B["GET /clientes"]
+
+    C["ClienteController"]
+
+    D["ClienteService"]
+
+    E["ClienteRepository"]
+
+    F[("Base de Datos")]
+
+    G["listaClientes.html"]
+
+    A --> B
+
+    B --> C
+
+    C --> D
+
+    D --> E
+
+    E --> F
+
+    F --> E
+
+    E --> D
+
+    D --> C
+
+    C --> G
+
+    G --> A
+
+    %% Alta
+
+    H["GET /clientes/nuevo"]
+
+    I["formularioCliente.html"]
+
+    J["POST /clientes/guardar"]
+
+    K["Guardar Cliente"]
+
+    C --> H
+
+    H --> I
+
+    I --> J
+
+    J --> C
+
+    C --> K
+
+    K --> D
+
+    D --> E
+
+    E --> F
+
+    C -->|"redirect:/clientes"| B
+
+    %% Baja lógica
+
+    L["POST /clientes/eliminar/{id}"]
+
+    M["activo = false"]
+
+    A --> L
+
+    L --> C
+
+    C --> M
+
+    M --> D
+
+    D --> E
+
+    E --> F
+
+    C -->|"redirect:/clientes"| B

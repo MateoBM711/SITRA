@@ -1,0 +1,37 @@
+flowchart TD
+
+    U[Usuario]
+
+    V["Vista Thymeleaf"]
+
+    C["Controller"]
+
+    S["Service"]
+
+    R["Repository"]
+
+    DB[("Base de Datos")]
+
+    M["Model<br/>(Entities / Enums)"]
+
+    U --> V
+
+    V -->|HTTP Request| C
+
+    C --> S
+
+    S --> R
+
+    R --> DB
+
+    DB --> R
+
+    R --> S
+
+    S --> C
+
+    C -->|Model| V
+
+    M -.-> C
+    M -.-> S
+    M -.-> R

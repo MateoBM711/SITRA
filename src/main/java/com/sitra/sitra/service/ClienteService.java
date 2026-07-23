@@ -1,0 +1,109 @@
+package com.sitra.sitra.service;
+
+import com.sitra.sitra.model.Cliente;
+import com.sitra.sitra.model.MovimientoCliente;
+import com.sitra.sitra.repository.ClienteRepository;
+import com.sitra.sitra.repository.MovimientoClienteRepository;
+import com.sitra.sitra.service.exception.ClienteValidationException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import java.math.BigDecimal;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
+import java.util.HashMap;
+import java.util.Map;
+
+@Service
+public class ClienteService {
+
+    private ClienteRepository clienteRepository;
+    private final MovimientoClienteRepository movimientoClienteRepository;
+
+    public ClienteService(ClienteRepository clienteRepository, MovimientoClienteRepository movimientoClienteRepository) {
+        this.clienteRepository = clienteRepository;
+        this.movimientoClienteRepository = movimientoClienteRepository;
+    }
+    public Double calcularSaldoTotal() {
+        // Llama al repositorio (usando la Opción 2 que vimos antes)
+        Double total = clienteRepository.obtenerSaldoTotal();
+        return (total != null) ? total : 0.0;
+    }
+    public String calcularSaldoTotalFormateado() {
+        Double total = calcularSaldoTotal();
+        DecimalFormatSymbols symbols = new DecimalFormatSymbols();
+        symbols.setGroupingSeparator('.');
+        symbols.setDecimalSeparator(',');
+        DecimalFormat df = new DecimalFormat("#,##0.00", symbols);
+        return "$ " + df.format(total);
+    }
+
+    public void validarUnicidad(Cliente cliente) {
+        Map<String, String> errores = new HashMap<>();
+        boolean esEdicion = cliente.getId() != null;
+
+        boolean cuitDuplicado = esEdicion
+                ? clienteRepository.existsByCuitAndIdNot(cliente.getCuit(), cliente.getId())
+                : clienteRepository.existsByCuit(cliente.getCuit());
+
+        if (cuitDuplicado) {
+            errores.put("cuit", "Ya existe un cliente con ese CUIT.");
+        }
+
+        boolean razonSocialDuplicada = esEdicion
+                ? clienteRepository.existsByRazonSocialIgnoreCaseAndIdNot(cliente.getRazonSocial(), cliente.getId())
+                : clienteRepository.existsByRazonSocialIgnoreCase(cliente.getRazonSocial());
+
+        if (razonSocialDuplicada) {
+            errores.put("razonSocial", "Ya existe un cliente con esa razón social.");
+        }
+
+        if (!errores.isEmpty()) {
+            throw new ClienteValidationException(errores);
+        }
+    }
+
+    @Transactional
+    public MovimientoCliente registrarMovimiento(Long clienteId, String tipo, BigDecimal monto,
+                                                 String tipoFactura, String numeroFactura) {
+        Cliente cliente = clienteRepository.findById(clienteId).orElseThrow();
+        BigDecimal saldoActual = cliente.getSaldoActual() == null ? BigDecimal.ZERO : cliente.getSaldoActual();
+        BigDecimal montoMovimiento;
+
+        switch (tipo) {
+            case "cobro-parcial" -> {
+                validarMonto(monto);
+                montoMovimiento = monto;
+                saldoActual = saldoActual.add(monto);
+            }
+            case "factura-venta" -> {
+                validarMonto(monto);
+                montoMovimiento = monto;
+                saldoActual = saldoActual.subtract(monto);
+            }
+            case "cobro-total" -> {
+                if (saldoActual.signum() <= 0) throw new IllegalArgumentException("No hay saldo a favor para cobrar.");
+                montoMovimiento = saldoActual;
+                saldoActual = BigDecimal.ZERO;
+            }
+            default -> throw new IllegalArgumentException("Tipo de movimiento inválido.");
+        }
+
+        cliente.setSaldoActual(saldoActual);
+        clienteRepository.save(cliente);
+        String comprobante = crearComprobante(tipo, tipoFactura, numeroFactura);
+        return movimientoClienteRepository.save(
+                new MovimientoCliente(clienteId, tipo, montoMovimiento, comprobante, saldoActual));
+    }
+
+    private void validarMonto(BigDecimal monto) {
+        if (monto == null || monto.signum() <= 0) throw new IllegalArgumentException("El monto debe ser mayor a cero.");
+    }
+
+    private String crearComprobante(String tipo, String tipoFactura, String numeroFactura) {
+        String prefijo = "factura-venta".equals(tipo) ? "FCV" : "REC";
+        if ("factura-venta".equals(tipo) && numeroFactura != null && !numeroFactura.isBlank()) {
+            return (tipoFactura == null || tipoFactura.isBlank() ? "A" : tipoFactura) + "-" + numeroFactura;
+        }
+        return prefijo + "-" + String.valueOf(System.currentTimeMillis()).substring(5);
+    }
+}

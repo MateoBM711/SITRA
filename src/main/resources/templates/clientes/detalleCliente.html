@@ -31,7 +31,7 @@
             <div class="saldo-total-container">
                 <span class="saldo-label">Saldo Actual:</span>
                 <span id="saldo-principal" class="saldo-valor"
-                      th:classappend="${cliente.saldoActual != null and cliente.saldoActual.signum() > 0} ? 'saldo-valor--a-favor' : (${cliente.saldoActual != null and cliente.saldoActual.signum() < 0} ? 'saldo-valor--deudor' : '')"
+                      th:classappend="${cliente.saldoActual != null and cliente.saldoActual.signum() < 0} ? 'saldo-valor--a-favor' : (${cliente.saldoActual != null and cliente.saldoActual.signum() > 0} ? 'saldo-valor--deudor' : '')"
                       th:text="${cliente.saldoActualFormateado}">$ 450.230,00</span>
             </div>
         </div>
@@ -123,7 +123,7 @@
                         <div class="detalle-item">
                             <dt>Saldo Actual</dt>
                             <dd id="saldo-detalle"
-                                th:classappend="${cliente.saldoActual != null and cliente.saldoActual.signum() > 0} ? 'saldo-valor--a-favor' : (${cliente.saldoActual != null and cliente.saldoActual.signum() < 0} ? 'saldo-valor--deudor' : '')"
+                                th:classappend="${cliente.saldoActual != null and cliente.saldoActual.signum() < 0} ? 'saldo-valor--a-favor' : (${cliente.saldoActual != null and cliente.saldoActual.signum() > 0} ? 'saldo-valor--deudor' : '')"
                                 th:text="${cliente.saldoActualFormateado}">$ 450.230,00</dd>
                         </div>
                         <div class="detalle-item">
@@ -136,7 +136,7 @@
                         </div>
                     </dl>
                         <div class="detalle-seccion_acciones" style="justify-content: end">
-                            <button id="abrir-modal-saldo" type="button" class="btn btn--primary">Cargar saldo</button>
+                            <button id="abrir-modal-saldo" type="button" class="btn btn--primary btn--registrar-movimiento">Registrar Movimiento</button>
                         </div>
 
 
@@ -160,19 +160,33 @@
                             <th scope="col">Factura</th>
                             <th scope="col">Monto</th>
                             <th scope="col">Saldo</th>
+                            <th scope="col">Acciones</th>
                         </tr>
                         </thead>
                         <tbody id="historial-movimientos-body">
-                        <tr th:each="movimiento : ${movimientos}">
+                        <tr th:each="movimiento : ${movimientos}"
+                            th:attr="data-movimiento-id=${movimiento.id},data-tipo=${movimiento.tipo},data-monto=${movimiento.monto},data-comprobante=${movimiento.comprobante}">
                             <td th:text="${movimiento.fechaFormateada}">12/07/2026</td>
                             <td><span class="movimiento-tipo" th:classappend="${movimiento.tipoClase}"
                                       th:text="${movimiento.tipoDescripcion}">Factura de venta</span></td>
                             <td th:text="${movimiento.comprobante}">FCV-0001-00004821</td>
                             <td th:class="${movimiento.montoClase}" th:text="${movimiento.montoFormateado}">-$ 85.400,00</td>
                             <td th:text="${movimiento.saldoPosteriorFormateado}">$ 0,00</td>
+                            <td>
+                                <div class="movimiento-acciones">
+                                    <button type="button" class="movimiento-accion movimiento-accion--editar" title="Editar movimiento">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                                        <span class="sr-only">Editar</span>
+                                    </button>
+                                    <button type="button" class="movimiento-accion movimiento-accion--eliminar" title="Eliminar movimiento">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                                        <span class="sr-only">Eliminar</span>
+                                    </button>
+                                </div>
+                            </td>
                         </tr>
                         <tr id="historial-vacio" th:if="${#lists.isEmpty(movimientos)}">
-                            <td colspan="5" class="historial-movimientos__vacio">
+                            <td colspan="6" class="historial-movimientos__vacio">
                                 Todavía no se registraron movimientos.
                             </td>
                         </tr>
@@ -210,7 +224,7 @@
                 <span>Monto</span>
                 <input id="monto-movimiento" name="monto" type="text" inputmode="decimal" autocomplete="off" placeholder="$ 0,00" required>
             </label>
-            <p id="ayuda-monto" class="modal-form__ayuda"></p>
+            <p id="ayuda-monto" class="modal-form__ayuda">El monto debe ser un número decimal positivo.</p>
             <div id="datos-factura" class="modal-factura hidden" aria-hidden="true">
                 <label class="modal-campo" for="tipo-factura">
                     <span>Tipo de factura</span>
@@ -222,16 +236,18 @@
                 </label>
                 <label class="modal-campo" for="numero-factura">
                     <span>Número de factura <small>(opcional)</small></span>
-                    <input id="numero-factura" name="numeroFactura" type="text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="00001-00000123">
+                    <input id="numero-factura" name="numeroFactura" type="text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="00002-00000000">
                 </label>
             </div>
             <div class="modal-form__acciones">
                 <button id="cancelar-modal" type="button" class="btn btn--outline">Cancelar</button>
-                <button type="submit" class="btn btn--primary">Registrar</button>
+                <button id="guardar-movimiento" type="submit" class="btn btn--primary">Registrar</button>
             </div>
         </form>
     </div>
 </div>
+
+<th:block th:replace="~{fragments/confirmModal :: modalConfirmarBorrado}"></th:block>
 
 <!-- Scripts compartidos -->
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>

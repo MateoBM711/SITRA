@@ -1,0 +1,36 @@
+<div xmlns:th="http://www.thymeleaf.org">
+
+    <!-- ════════════════════════════════════════════════════════════════
+         FRAGMENT: modalConfirmarBorrado
+         Modal de confirmación reutilizable para acciones de baja lógica.
+         Requiere: confirmar-borrado.js (incluido en fragments/layout :: scripts)
+         Uso en la vista que lo incluye:
+            1) th:replace="~{fragments/confirmModal :: modalConfirmarBorrado}"
+            2) En cada <form> de borrado: onsubmit="return confirmarBorrado(event, this)"
+            3) El nombre a mostrar se toma de la fila (<tr>) que contiene el form,
+               buscando un elemento con clase .cell-primary o .cell-razonSocial
+         ════════════════════════════════════════════════════════════════ -->
+    <div th:fragment="modalConfirmarBorrado" id="modalConfirmarBorrado" class="modal-overlay" hidden>
+        <div class="modal-box modal-box--danger" role="alertdialog" aria-modal="true"
+             aria-labelledby="modalBorradoTitulo" aria-describedby="modalBorradoTexto">
+            <div class="modal-box__icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22"
+                     viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/>
+                    <line x1="12" y1="9" x2="12" y2="13"/>
+                    <line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+            </div>
+            <p id="modalBorradoTexto" class="modal-box__texto">
+                ¿Confirmás que deseas borrar a <strong id="modalBorradoNombre"></strong>?
+            </p>
+            <div class="modal-box__acciones">
+                <button type="button" class="btn btn--ghost" id="modalBorradoCancelar">Cancelar</button>
+                <button type="button" class="btn btn--danger" id="modalBorradoConfirmar">Eliminar</button>
+            </div>
+        </div>
+    </div>
+
+
+</div>

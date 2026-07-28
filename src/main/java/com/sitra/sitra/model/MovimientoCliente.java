@@ -54,6 +54,38 @@ public class MovimientoCliente {
         return fecha.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
     }
 
+    public Long getId() {
+        return id;
+    }
+
+    public Long getClienteId() {
+        return clienteId;
+    }
+
+    public String getTipo() {
+        return tipo;
+    }
+
+    public void setTipo(String tipo) {
+        this.tipo = tipo;
+    }
+
+    public BigDecimal getMonto() {
+        return monto;
+    }
+
+    public void setMonto(BigDecimal monto) {
+        this.monto = monto;
+    }
+
+    public void setComprobante(String comprobante) {
+        this.comprobante = comprobante;
+    }
+
+    public void setSaldoPosterior(BigDecimal saldoPosterior) {
+        this.saldoPosterior = saldoPosterior;
+    }
+
     public String getTipoDescripcion() {
         return switch (tipo) {
             case "factura-venta" -> "Factura de venta";
@@ -71,7 +103,7 @@ public class MovimientoCliente {
     }
 
     public String getMontoFormateado() {
-        return ("factura-venta".equals(tipo) ? "-" : "+") + formatearMonto(monto);
+        return ("factura-venta".equals(tipo) ? "+" : "-") + formatearMonto(monto);
     }
 
     public String getComprobante() {

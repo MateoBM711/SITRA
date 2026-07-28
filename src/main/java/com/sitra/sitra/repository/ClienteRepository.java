@@ -20,4 +20,3 @@ public interface ClienteRepository extends JpaRepository<Cliente, Long>{
     boolean existsByCuitAndIdNot(String cuit, Long id);
     boolean existsByRazonSocialIgnoreCaseAndIdNot(String razonSocial, Long id);
 }
-

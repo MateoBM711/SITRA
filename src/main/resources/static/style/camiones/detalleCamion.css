@@ -1,0 +1,289 @@
+/* ── Banner de sección ──────────────────────────────────────────── */
+.banner-container {
+    display: flex;
+    align-items: stretch;
+    gap: 20px;
+    width: 100%;
+}
+.page-banner {
+    display: flex;
+    align-items: center;
+    flex-direction: row;
+    justify-content: space-between;
+    background-color: var(--color-primary-container);
+    border-radius: var(--radius-md);
+    padding: var(--space-lg) 10px;
+    margin-bottom: 0;
+    box-shadow: var(--shadow-hero);
+    flex: 1;
+}
+
+.page-banner__title {
+    font-size: var(--font-size-2xl);
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.2;
+}
+
+.page-banner__subtitle {
+    font-size: var(--font-size-sm);
+    color: rgba(255,255,255,.75);
+    margin-top: 4px;
+}
+
+/* Caja lateral del banner: estado del camión (equivalente al saldo en Clientes/Proveedores) */
+.estado-total-container {
+    background-color: #eef2ff;
+    border: 1px solid #c7d2fe;
+    border-radius: 8px;
+    padding: 15px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-basis: 30%;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.estado-label {
+    font-size: 16px;
+    font-weight: 600;
+    color: #4338ca;
+}
+
+/* ── Alertas ─────────────────────────────────────────────────── */
+.alert {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-sm) var(--space-md);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    margin-bottom: var(--space-md);
+}
+
+.alert--success {
+    background-color: #dcfce7;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+}
+
+.alert--error {
+    background-color: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+}
+
+/* ── Botones ─────────────────────────────────────────────────── */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px var(--space-md);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-family);
+    font-size: var(--font-size-md);
+    font-weight: 700;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: opacity .15s, transform .15s;
+    white-space: nowrap;
+}
+
+.btn:hover {
+    opacity: .88;
+    transform: translateY(-1px);
+}
+
+.btn--secondary {
+    background-color: var(--color-secondary);
+    color: #ffffff;
+}
+
+.btn--outline {
+    background-color: transparent;
+    color: var(--color-on-surface-variant);
+    border: 1px solid var(--color-border);
+}
+
+.btn--outline:hover {
+    background-color: var(--color-surface-container);
+    opacity: 1;
+}
+
+/* ── Data card (contenedor del detalle) ──────────────────────── */
+.data-card {
+    background-color: var(--color-surface);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    margin: 0;
+}
+
+/* ── Barra superior: estado + acciones ───────────────────────── */
+.data-card__toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-md) var(--space-lg);
+    border-bottom: 1px solid var(--color-border);
+    background-color: var(--color-background);
+}
+
+.toolbar__actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* ── Badges de estado ────────────────────────────────────────── */
+.badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+    letter-spacing: .03em;
+}
+
+.badge--active {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.badge--inactive {
+    background-color: #f1f5f9;
+    color: var(--color-outline);
+}
+
+/* ── Grilla de secciones del detalle ─────────────────────────── */
+.detalle-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-lg);
+    padding: var(--space-lg);
+}
+
+.detalle-seccion {
+    background-color: var(--color-background);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    padding: var(--space-md);
+}
+
+/* La sección de documentos ocupa las dos columnas de la grilla */
+.detalle-seccion--full {
+    grid-column: 1 / -1;
+}
+
+.detalle-seccion__titulo {
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: var(--color-on-surface-variant);
+    margin: 0 0 var(--space-sm) 0;
+    padding-bottom: var(--space-xs);
+    border-bottom: 1px solid var(--color-border);
+}
+
+.detalle-lista {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    margin: 0;
+}
+
+.detalle-item {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-sm);
+}
+
+.detalle-item dt {
+    font-size: var(--font-size-xs);
+    color: var(--color-outline);
+    font-weight: 600;
+}
+
+.detalle-item dd {
+    margin: 0;
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    color: var(--color-on-surface);
+    text-align: right;
+}
+
+/* Mensaje cuando no hay chofer asignado o documentos cargados */
+.detalle-vacio {
+    font-size: var(--font-size-sm);
+    color: var(--color-outline);
+    margin: 0;
+}
+
+/* ── Tabla de documentos ──────────────────────────────────────── */
+.table-wrapper {
+    overflow-x: auto;
+}
+
+.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--font-size-sm);
+}
+
+.data-table thead tr {
+    background-color: var(--color-surface);
+    border-bottom: 2px solid var(--color-border);
+}
+
+.data-table th {
+    padding: 10px var(--space-md);
+    text-align: left;
+    font-size: var(--font-size-xs);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: var(--color-on-surface-variant);
+    white-space: nowrap;
+}
+
+.data-table td {
+    padding: 12px var(--space-md);
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-on-surface);
+    vertical-align: middle;
+}
+
+.data-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.data-table tbody tr:hover td {
+    background-color: var(--color-surface-container);
+}
+
+/* ── Responsive ──────────────────────────────────────────────── */
+@media (max-width: 768px) {
+    .detalle-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .detalle-seccion--full {
+        grid-column: 1;
+    }
+
+    .banner-container {
+        flex-direction: column;
+    }
+
+    .data-card__toolbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-sm);
+    }
+}

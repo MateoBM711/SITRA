@@ -11,6 +11,7 @@ public interface ChoferRepository extends JpaRepository<Chofer, Long> {
     List<Chofer> findAllByOrderByActivoDescNombreAsc();
 
     boolean existsByDni(String dni);
+    boolean existsByDniAndIdNot(String dni, Long id);
     boolean existsByNombreIgnoreCase(String nombre);
 
 }

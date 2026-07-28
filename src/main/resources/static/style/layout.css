@@ -268,6 +268,55 @@ body {
     color: #ffffff;
 }
 
+/* ── Modal de confirmación de borrado (compartido) ──────────────── */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+}
+.modal-overlay[hidden] { display: none; }
+
+.modal-box {
+    background: var(--color-surface);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    padding: var(--space-lg);
+    max-width: 380px;
+    width: 90%;
+    text-align: center;
+}
+.modal-box--danger .modal-box__icon {
+    color: var(--color-error);
+    margin-bottom: var(--space-sm);
+    display: flex;
+    justify-content: center;
+}
+.modal-box__texto {
+    font-size: var(--font-size-md);
+    color: var(--color-on-surface);
+    margin-bottom: var(--space-lg);
+}
+.modal-box__acciones {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-sm);
+}
+.btn--ghost {
+    background-color: transparent;
+    color: var(--color-on-surface-variant);
+    border: 1px solid var(--color-border);
+}
+.btn--ghost:hover { background-color: var(--color-surface-container); }
+.btn--danger {
+    background-color: var(--color-error);
+    color: #ffffff;
+}
+.btn--danger:hover { opacity: 0.9; }
+
 /* ══════════════════════════════════════
    HEADER / TOP BAR
    ══════════════════════════════════════ */

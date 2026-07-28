@@ -9,5 +9,7 @@ import java.util.List;
 @Repository
 public interface CamionRepository extends JpaRepository<Camion, Long> {
     List<Camion> findAllByOrderByActivoDescPatenteAsc();
-    boolean existsByPatenteIgnoreCase(String patente);
+    boolean existsByPatente(String patente);
+    boolean existsByPatenteAndIdNot(String patente, Long id);
+    boolean existsByChoferId(Long choferId);
 }

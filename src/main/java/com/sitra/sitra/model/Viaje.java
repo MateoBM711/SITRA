@@ -1,0 +1,127 @@
+package com.sitra.sitra.model;
+
+
+import jakarta.persistence.*;
+
+import java.time.LocalDate;
+
+@Entity
+@Table(name = "viajes")
+public class Viaje {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @OneToOne
+    @JoinColumn(name = "camion_id")
+    private Camion camion;
+
+    @OneToOne
+    @JoinColumn(name = "chofer_id")
+    private Chofer chofer;
+
+    @OneToOne
+    @JoinColumn(name = "cliente_id")
+    private Cliente cliente;
+
+    private LocalDate fecha;
+    private String origen;
+    private String destino;
+    private Double kilometros;
+    private Double precioCombustible;
+    private Double montoCobrado;
+
+    public Viaje(){}
+
+    public Viaje(Camion camion, Chofer chofer, Cliente cliente, LocalDate fecha, String origen, String destino, Double kilometros, Double precioCombustible, Double montoCobrado) {
+        this.camion = camion;
+        this.chofer = chofer;
+        this.cliente = cliente;
+        this.fecha = fecha;
+        this.origen = origen;
+        this.destino = destino;
+        this.kilometros = kilometros;
+        this.precioCombustible = precioCombustible;
+        this.montoCobrado = montoCobrado;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public Chofer getChofer() {
+        return chofer;
+    }
+
+    public void setChofer(Chofer chofer) {
+        this.chofer = chofer;
+    }
+
+    public Cliente getCliente() {
+        return cliente;
+    }
+
+    public void setCliente(Cliente cliente) {
+        this.cliente = cliente;
+    }
+
+    public LocalDate getFecha() {
+        return fecha;
+    }
+
+    public void setFecha(LocalDate fecha) {
+        this.fecha = fecha;
+    }
+
+    public String getOrigen() {
+        return origen;
+    }
+
+    public void setOrigen(String origen) {
+        this.origen = origen;
+    }
+
+    public String getDestino() {
+        return destino;
+    }
+
+    public void setDestino(String destino) {
+        this.destino = destino;
+    }
+
+    public Double getKilometros() {
+        return kilometros;
+    }
+
+    public void setKilometros(Double kilometros) {
+        this.kilometros = kilometros;
+    }
+
+    public Double getPrecioCombustible() {
+        return precioCombustible;
+    }
+
+    public void setPrecioCombustible(Double precioCombustible) {
+        this.precioCombustible = precioCombustible;
+    }
+
+    public Camion getCamion() {
+        return camion;
+    }
+
+    public void setCamion(Camion camion) {
+        this.camion = camion;
+    }
+
+    public Double getMontoCobrado() {
+        return montoCobrado;
+    }
+
+    public void setMontoCobrado(Double montoCobrado) {
+        this.montoCobrado = montoCobrado;
+    }
+}

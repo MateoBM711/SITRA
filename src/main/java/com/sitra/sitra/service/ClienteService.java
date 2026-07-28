@@ -73,15 +73,15 @@ public class ClienteService {
             case "cobro-parcial" -> {
                 validarMonto(monto);
                 montoMovimiento = monto;
-                saldoActual = saldoActual.add(monto);
+                saldoActual = saldoActual.subtract(monto);
             }
             case "factura-venta" -> {
                 validarMonto(monto);
                 montoMovimiento = monto;
-                saldoActual = saldoActual.subtract(monto);
+                saldoActual = saldoActual.add(monto);
             }
             case "cobro-total" -> {
-                if (saldoActual.signum() <= 0) throw new IllegalArgumentException("No hay saldo a favor para cobrar.");
+                if (saldoActual.signum() <= 0) throw new IllegalArgumentException("No hay deuda pendiente para cobrar.");
                 montoMovimiento = saldoActual;
                 saldoActual = BigDecimal.ZERO;
             }
@@ -93,6 +93,60 @@ public class ClienteService {
         String comprobante = crearComprobante(tipo, tipoFactura, numeroFactura);
         return movimientoClienteRepository.save(
                 new MovimientoCliente(clienteId, tipo, montoMovimiento, comprobante, saldoActual));
+    }
+
+    @Transactional
+    public void editarMovimiento(Long clienteId, Long movimientoId, String tipo, BigDecimal monto,
+                                 String tipoFactura, String numeroFactura) {
+        MovimientoCliente movimiento = obtenerMovimientoDelCliente(clienteId, movimientoId);
+        validarTipoYMonto(tipo, monto);
+        movimiento.setTipo(tipo);
+        movimiento.setMonto(monto);
+        movimiento.setComprobante(crearComprobante(tipo, tipoFactura, numeroFactura));
+        recalcularSaldos(clienteId);
+    }
+
+    @Transactional
+    public void eliminarMovimiento(Long clienteId, Long movimientoId) {
+        movimientoClienteRepository.delete(obtenerMovimientoDelCliente(clienteId, movimientoId));
+        recalcularSaldos(clienteId);
+    }
+
+    private MovimientoCliente obtenerMovimientoDelCliente(Long clienteId, Long movimientoId) {
+        MovimientoCliente movimiento = movimientoClienteRepository.findById(movimientoId).orElseThrow();
+        if (!clienteId.equals(movimiento.getClienteId())) {
+            throw new IllegalArgumentException("El movimiento no pertenece al cliente.");
+        }
+        return movimiento;
+    }
+
+    private void validarTipoYMonto(String tipo, BigDecimal monto) {
+        if (!"cobro-parcial".equals(tipo) && !"cobro-total".equals(tipo) && !"factura-venta".equals(tipo)) {
+            throw new IllegalArgumentException("Tipo de movimiento inválido.");
+        }
+        validarMonto(monto);
+    }
+
+    private void recalcularSaldos(Long clienteId) {
+        Cliente cliente = clienteRepository.findById(clienteId).orElseThrow();
+        var movimientos = movimientoClienteRepository.findByClienteIdOrderByFechaAscIdAsc(clienteId);
+        BigDecimal saldoActual = cliente.getSaldoActual() == null ? BigDecimal.ZERO : cliente.getSaldoActual();
+
+        // Se recupera el saldo anterior al primer movimiento y se vuelve a aplicar cada movimiento en orden.
+        for (MovimientoCliente movimiento : movimientos) {
+            saldoActual = saldoActual.subtract(impacto(movimiento));
+        }
+        for (MovimientoCliente movimiento : movimientos) {
+            saldoActual = saldoActual.add(impacto(movimiento));
+            movimiento.setSaldoPosterior(saldoActual);
+        }
+        cliente.setSaldoActual(saldoActual);
+    }
+
+    private BigDecimal impacto(MovimientoCliente movimiento) {
+        return "factura-venta".equals(movimiento.getTipo())
+                ? movimiento.getMonto()
+                : movimiento.getMonto().negate();
     }
 
     private void validarMonto(BigDecimal monto) {

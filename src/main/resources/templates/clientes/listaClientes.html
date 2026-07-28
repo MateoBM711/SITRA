@@ -26,14 +26,14 @@
             </div>
         </div>
             <div class="saldo-total-container">
-                <span class="saldo-label">Saldo Total:</span>
+                <span class="saldo-label">Pendiente de cobro:</span>
                 <span class="saldo-valor" th:text="${saldoTotal}">$ 0,00</span>
             </div>
         </div>
         <!-- Tarjeta contenedora de la tabla -->
         <div class="data-card">
 
-            <!-- Barra de herramientas: búsqueda + agregar cliente + contador -->
+            <!-- Barra de herramientas -->
             <div class="data-card__toolbar">
                 <div class="toolbar__search" role="search">
                     <label for="tableSearch" class="sr-only">Buscar cliente</label>
@@ -52,6 +52,9 @@
                            oninput="filtrarTabla(this.value)" />
                 </div>
                 <div class="toolbar__actions">
+                    <button id="abrir-modal-movimiento" type="button" class="btn btn--primary">
+                        Registrar movimiento
+                    </button>
                     <a th:href="@{/clientes/nuevo}" class="btn btn--primary">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
                              viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -105,7 +108,7 @@
                     <!-- Iteración sobre la lista -->
                     <tr th:each="item : ${clientes}"
                         th:id="'fila-' + ${item.id}"
-                        th:classappend="${!item.activo ? 'fila-inactiva ' : ''} + (${item.saldoActual != null and item.saldoActual < 0} ? 'fila-deudor' : (${item.saldoActual != null and item.saldoActual > 0} ? 'fila-a-favor' : ''))">
+                        th:classappend="${!item.activo ? 'fila-inactiva ' : ''} + (${item.saldoActual != null and item.saldoActual > 0} ? 'fila-deudor' : (${item.saldoActual != null and item.saldoActual < 0} ? 'fila-a-favor' : ''))">
                         <td class="cliente-col-razon">
                             <a th:href="@{/clientes/detalle/{id}(id=${item.id})}" class="cell-link"    th:title="'Ver ' + ${item.razonSocial}">
                                 <span class="cell-primary" th:text="${item.razonSocial}">Empresa S.A.</span>
@@ -115,7 +118,7 @@
                         <td class="cliente-col-responsabilidadAfip" th:text="${item.tipoAfip != null ? item.tipoAfip.descripcion : '-'}">-</td>
                         <td class="cliente-col-saldo" th:text="${item.saldoActualFormateado}">Saldo</td>                        <td class="cliente-col-estado" th:text="${item.activo ? 'Activo' : 'Inactivo'}">-</td>
                         <td class="cliente-col-acciones">
-                            <div class="action-group">
+                            <div class="cliente-action-group">
                                 <!-- Ver detalle -->
                                 <a th:href="@{/clientes/detalle/{id}(id=${item.id})}"
                                    class="action-btn action-btn--view"
@@ -201,34 +204,70 @@
 
         </div>
         <!-- /data-card -->
-        <!-- Modal de confirmación de borrado -->
-        <div id="modalConfirmarBorrado" class="modal-overlay" hidden>
-            <div class="modal-box modal-box--danger" role="alertdialog" aria-modal="true"
-                 aria-labelledby="modalBorradoTitulo" aria-describedby="modalBorradoTexto">
-                <div class="modal-box__icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22"
-                         viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/>
-                        <line x1="12" y1="9" x2="12" y2="13"/>
-                        <line x1="12" y1="17" x2="12.01" y2="17"/>
-                    </svg>
-                </div>
-                <p id="modalBorradoTexto" class="modal-box__texto">
-                    ¿Confirma que desea eliminar a <strong id="modalBorradoNombre">este cliente</strong>?
-                </p>
-                <div class="modal-box__acciones">
-                    <button type="button" class="btn btn--ghost" id="modalBorradoCancelar">Cancelar</button>
-                    <button type="button" class="btn btn--danger" id="modalBorradoConfirmar">Eliminar cliente</button>
-                </div>
-            </div>
-        </div>
+        <th:block th:replace="~{fragments/confirmModal :: modalConfirmarBorrado}"></th:block>
     </main>
 </div>
 <!-- /sitra-main -->
 
+<div id="modal-movimiento-lista" class="modal-movimiento-lista" role="dialog" aria-modal="true" aria-labelledby="modal-movimiento-lista-titulo" hidden>
+    <div class="modal-movimiento-lista__dialog">
+        <div class="modal-movimiento-lista__header">
+            <div>
+                <p class="modal-movimiento-lista__eyebrow">Cuenta corriente</p>
+                <h2 id="modal-movimiento-lista-titulo">Registrar movimiento</h2>
+            </div>
+            <button id="cerrar-modal-movimiento" type="button" class="modal-movimiento-lista__close" aria-label="Cerrar">&times;</button>
+        </div>
+        <form id="form-movimiento-lista" class="modal-movimiento-lista__form">
+            <label class="modal-movimiento-lista__field" for="cliente-movimiento">
+                <span>Cliente</span>
+                <input id="cliente-movimiento" type="text" list="clientes-movimiento" autocomplete="off" placeholder="Escribí para buscar un cliente" required>
+                <datalist id="clientes-movimiento">
+                    <option th:each="item : ${clientes}"
+                            th:value="${item.razonSocial + ' — ' + item.cuit}"
+                            th:attr="data-cliente-id=${item.id}"></option>
+                </datalist>
+                <input id="cliente-movimiento-id" type="hidden">
+            </label>
+            <fieldset>
+                <legend>Tipo de movimiento</legend>
+                <div class="modal-movimiento-lista__types">
+                    <label><input type="radio" name="tipoMovimientoLista" value="cobro-parcial" checked> Cobro parcial</label>
+                    <label><input type="radio" name="tipoMovimientoLista" value="factura-venta"> Factura de venta</label>
+                    <label><input type="radio" name="tipoMovimientoLista" value="cobro-total"> Cobro total</label>
+                </div>
+            </fieldset>
+            <label class="modal-movimiento-lista__field" for="monto-movimiento-lista">
+                <span>Monto</span>
+                <input id="monto-movimiento-lista" type="text" inputmode="decimal" autocomplete="off" placeholder="$ 0,00" required>
+            </label>
+            <p id="ayuda-movimiento-lista" class="modal-movimiento-lista__help"></p>
+            <div id="datos-factura-lista" class="modal-movimiento-lista__invoice" hidden>
+                <label class="modal-movimiento-lista__field" for="tipo-factura-lista">
+                    <span>Tipo de factura</span>
+                    <select id="tipo-factura-lista">
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                        <option value="C">C</option>
+                    </select>
+                </label>
+                <label class="modal-movimiento-lista__field" for="numero-factura-lista">
+                    <span>Número de factura <small>(opcional)</small></span>
+                    <input id="numero-factura-lista" type="text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="00002-00000000">
+                </label>
+            </div>
+            <div class="modal-movimiento-lista__actions">
+                <button id="cancelar-modal-movimiento" type="button" class="btn btn--ghost">Cancelar</button>
+                <button type="submit" class="btn btn--primary">Registrar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <!-- Scripts compartidos -->
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+<script th:src="@{/js/clientes/listaClientes.js}"></script>
 
 <script>
     // ── Filtrado client-side de la tabla ──────────────────────────
@@ -239,48 +278,6 @@
             row.style.display = (!q || texto.includes(q)) ? '' : 'none';
         });
     }
-
-    // ── Confirmación de borrado mediante modal propio ─────────────
-    const modalBorrado          = document.getElementById('modalConfirmarBorrado');
-    const modalBorradoNombreEl  = document.getElementById('modalBorradoNombre');
-    const btnModalCancelar      = document.getElementById('modalBorradoCancelar');
-    const btnModalConfirmar     = document.getElementById('modalBorradoConfirmar');
-    let formPendienteDeBorrado  = null;
-
-    function confirmarBorrado(event, form) {
-        event.preventDefault();
-        const fila   = form.closest('tr');
-        const nombre = fila.querySelector('.cell-primary')?.textContent?.trim() ?? 'este cliente';
-
-        formPendienteDeBorrado = form;
-        modalBorradoNombreEl.textContent = nombre;
-        modalBorrado.hidden = false;
-        btnModalConfirmar.focus();
-
-        return false;
-    }
-
-    function cerrarModalBorrado() {
-        modalBorrado.hidden = true;
-        formPendienteDeBorrado = null;
-    }
-
-    btnModalCancelar.addEventListener('click', cerrarModalBorrado);
-
-    btnModalConfirmar.addEventListener('click', () => {
-        if (formPendienteDeBorrado) {
-            formPendienteDeBorrado.submit();
-        }
-        cerrarModalBorrado();
-    });
-
-    // Cerrar al hacer click fuera del modal o con Escape
-    modalBorrado.addEventListener('click', (e) => {
-        if (e.target === modalBorrado) cerrarModalBorrado();
-    });
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !modalBorrado.hidden) cerrarModalBorrado();
-    });
 </script>
 
 </body>

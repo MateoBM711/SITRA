@@ -94,21 +94,23 @@
                     <h3 class="detalle-seccion__titulo">Estado</h3>
                     <dl class="detalle-lista">
                         <div class="detalle-item">
-                            <dt>Estado</dt>
                             <dd>
                                 <span class="badge"
                                       th:classappend="${chofer.activo} ? 'badge--active' : 'badge--inactive'"
                                       th:text="${chofer.activo} ? 'Activo' : 'Inactivo'">Activo</span>
                             </dd>
                         </div>
+                        <div class="detalle-item">
+                            <dt>Vencimiento del carnet</dt>
+                            <dd th:text="${chofer.vencimientoCarnet != null ? #temporals.format(chofer.vencimientoCarnet, 'dd/MM/yyyy') : '-'}">-</dd>
+                        </div>
                     </dl>
-
-                    <!-- Acción: ver viajes asignados al chofer -->
-                    <div class="detalle-seccion__acciones">
+                </section>
+                <section class="detalle-seccion">
+                    <div class="detalle-seccion__titulo">Viajes</div>
                         <a th:href="@{/choferes/{id}/viajes(id=${chofer.id})}" class="btn btn--primary">
                             Ver viajes asignados
                         </a>
-                    </div>
                 </section>
 
             </div>

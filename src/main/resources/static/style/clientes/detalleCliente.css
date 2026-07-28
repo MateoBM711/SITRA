@@ -121,6 +121,10 @@
     color: #ffffff;
 }
 
+.btn--registrar-movimiento {
+    background-color: var(--color-tertiary);
+}
+
 .btn--outline {
     background-color: transparent;
     color: var(--color-on-surface-variant);
@@ -160,9 +164,9 @@
 /* ── Badges de estado ────────────────────────────────────────── */
 .badge {
     display: inline-block;
-    padding: 3px 10px;
+    padding: 5px 14px;
     border-radius: var(--radius-full);
-    font-size: var(--font-size-xs);
+    font-size: var(--font-size-sm);
     font-weight: 700;
     letter-spacing: .03em;
 }
@@ -279,7 +283,7 @@
 
 .historial-movimientos__tabla {
     width: 100%;
-    min-width: 650px;
+    min-width: 760px;
     border-collapse: collapse;
     font-size: var(--font-size-sm);
 }
@@ -330,6 +334,43 @@
 
 .text-red-600 {
     color: #dc2626 !important;
+}
+
+.movimiento-acciones {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.movimiento-accion {
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    background: none;
+    cursor: pointer;
+    color: var(--color-on-surface-variant);
+    padding: 0;
+    transition: background .15s, border-color .15s, color .15s;
+}
+
+.movimiento-accion--editar {
+    color: var(--color-on-surface-variant);
+}
+
+.movimiento-accion--editar:hover {
+    background-color: var(--color-surface-container-high);
+    border-color: var(--color-secondary);
+    color: var(--color-secondary);
+}
+
+.movimiento-accion--eliminar:hover {
+    background-color: #fee2e2;
+    border-color: var(--color-error);
+    color: var(--color-error);
 }
 
 /* ── Modal de movimientos ────────────────────────────────────────────── */
@@ -432,8 +473,12 @@
     font: inherit;
 }
 
+#numero-factura {
+    width: min(100%, 180px);
+}
+
 .modal-campo select {
-    width: 100%;
+    width: 60px;
     box-sizing: border-box;
     padding: 10px 12px;
     border: 1px solid var(--color-border);

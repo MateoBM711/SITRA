@@ -1,6 +1,7 @@
 package com.sitra.sitra.model;
 
 import jakarta.persistence.*;
+import java.time.LocalDate;
 
 
 @Entity
@@ -14,9 +15,14 @@ public class Chofer {
     @Column(nullable = false, length = 50)
     private String nombre;
 
-    @Column(nullable = false, length = 10)
+    @Column(nullable = false,unique = true, length = 10)
     private String dni;
 
+    @OneToOne
+    @JoinColumn(name = "camion_id")
+    private Camion camion;
+
+    private LocalDate vencimientoCarnet;
     private String telefono;
     private String domicilio;
     private boolean activo;
@@ -25,9 +31,10 @@ public class Chofer {
 
     public Chofer(){}
 
-    public Chofer(String nombre, String dni, String telefono, String domicilio) {
+    public Chofer(String nombre, String dni, LocalDate vencimientoCarnet,String telefono, String domicilio) {
         this.nombre = nombre;
         this.dni = dni;
+        this.vencimientoCarnet = vencimientoCarnet;
         this.telefono = telefono;
         this.domicilio = domicilio;
         this.activo = true;
@@ -55,6 +62,19 @@ public class Chofer {
 
     public void setDni(String dni) {
         this.dni = dni;
+    }
+
+    public LocalDate getVencimientoCarnet() {
+        return vencimientoCarnet;
+    }
+
+    public void setVencimientoCarnet(LocalDate vencimientoCarnet) {
+        this.vencimientoCarnet = vencimientoCarnet;
+    }
+
+    public boolean isCarnetProximoAVencer() {
+        return vencimientoCarnet != null
+                && !vencimientoCarnet.isAfter(LocalDate.now().plusMonths(1));
     }
 
     public String getTelefono() {

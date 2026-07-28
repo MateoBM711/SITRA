@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<!--
+  SITRA – Truck Management System
+  Módulo : Camiones
+  Vista  : Formulario (Alta / Edición)
+  Ruta   : src/main/resources/templates/camiones/formularioCamion.html
+  Objeto : Camion camion  (model attribute)
+  Endpoints:
+    GET  /camiones/nuevo          → alta   (camion vacío)
+    GET  /camiones/editar/{id}    → edición (camion cargado)
+    POST /camiones/guardar        → procesa y redirige a /camiones
+-->
+
+<head th:replace="~{fragments/layout :: head(${camion.id != null && camion.id > 0 ? 'Editar Camión' : 'Nuevo Camión'})}"></head>
+
+<body class="sitra-layout">
+
+<nav th:replace="~{fragments/layout :: sidebar}"></nav>
+
+<div class="sitra-main sitra-main--collapsed">
+
+    <header th:replace="~{fragments/layout :: header(${camion.id != null && camion.id > 0 ? 'Editar Camión' : 'Nuevo Camión'})}"></header>
+
+    <main class="sitra-content form-content" id="main-content">
+
+        <!-- Título de sección -->
+        <h1 th:text="${camion.id != null && camion.id > 0 ? 'Editar Camión' : 'Nuevo Camión'}">
+            Camión
+        </h1>
+
+        <!-- ── Formulario principal ── -->
+        <form th:action="@{/camiones/guardar}"
+              th:object="${camion}"
+              method="post"
+              class="camion-form"
+              novalidate>
+
+            <!-- CSRF token (Spring Security) -->
+            <th:block th:if="${_csrf != null}">
+                <input type="hidden"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}" />
+            </th:block>
+
+            <!-- ID (oculto, autogenerado) -->
+            <input type="hidden" th:field="*{id}">
+
+            <!-- ── Sección: Datos del camión ── -->
+            <fieldset class="form-section">
+                <div class="form-grid form-grid--2">
+
+                    <!-- Patente -->
+                    <div class="form-group" th:classappend="${#fields.hasErrors('patente')} ? ' form-group--error'">
+                        <label for="patente" class="form-label">
+                            Patente <span class="form-required">*</span>
+                        </label>
+                        <input id="patente"
+                               type="text"
+                               th:field="*{patente}"
+                               class="form-input"
+                               placeholder="AAA-123 o AA-123-AA"
+                               required
+                               maxlength="9"
+                               pattern="[A-Za-z]{3}-[0-9]{3}|[A-Za-z]{2}-[0-9]{3}-[A-Za-z]{2}"
+                               title="Ingresá una patente con formato AAA-123 o AA-123-AA"
+                               autocomplete="off" />
+                        <p class="form-error" th:if="${#fields.hasErrors('patente')}" th:errors="*{patente}"></p>
+                        <small class="form-hint">
+                            Usá el formato AAA-123 o AA-123-AA. La patente debe ser única en el sistema.
+                        </small>
+                    </div>
+                    <div class="form-grid form-grid--2">
+                        <!-- Chofer asignado -->
+                        <div class="form-group">
+                            <label for="chofer" class="form-label">Chofer asignado</label>
+                            <select id="chofer" th:field="*{chofer}" class="form-input">
+                                <option value="">Sin asignar</option>
+                                <option th:each="ch : ${choferes}"
+                                        th:value="${ch.id}"
+                                        th:text="${ch.nombre}">
+                                </option>
+                            </select>
+                            <small class="form-hint">
+                                (Opcional) Podés asignar o cambiar el chofer más adelante.
+                            </small>
+                        </div>
+
+                    </div>
+
+                </div>
+            </fieldset>
+
+
+            <!-- ── Acciones ── -->
+            <div class="form-actions">
+                <a th:href="@{/camiones}" class="btn btn-volver">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15"
+                         viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                         aria-hidden="true">
+                        <polyline points="15 18 9 12 15 6"/>
+                    </svg>
+                    Volver
+                </a>
+                <button type="submit" class="btn btn-guardar">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15"
+                         viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                         aria-hidden="true">
+                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                        <polyline points="17 21 17 13 7 13 7 21"/>
+                        <polyline points="7 3 7 8 15 8"/>
+                    </svg>
+                    Guardar
+                </button>
+            </div>
+
+        </form>
+
+    </main>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+<script>
+    const patenteInput = document.getElementById('patente');
+
+    patenteInput?.addEventListener('input', () => {
+        const caracteres = patenteInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+        let patenteFormateada = caracteres;
+
+        if (caracteres.length > 2) {
+            const esFormatoAnterior = /^[A-Z]{3}/.test(caracteres);
+            patenteFormateada = esFormatoAnterior
+                ? caracteres.slice(0, 3) + '-' + caracteres.slice(3, 6)
+                : caracteres.slice(0, 2) + '-' + caracteres.slice(2, 5)
+                    + (caracteres.length > 5 ? '-' + caracteres.slice(5, 7) : '');
+        }
+
+        patenteInput.value = patenteFormateada;
+    });
+</script>
+
+</body>
+</html>

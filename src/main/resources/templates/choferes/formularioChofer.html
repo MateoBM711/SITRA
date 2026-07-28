@@ -65,7 +65,7 @@
                     </div>
 
                     <!-- DNI -->
-                    <div class="form-group">
+                    <div class="form-group" th:classappend="${#fields.hasErrors('dni')} ? ' form-group--error'">
                         <label for="dni" class="form-label">
                             DNI <span class="form-required">*</span>
                         </label>
@@ -76,9 +76,18 @@
                                placeholder="30123456"
                                required
                                maxlength="10" />
+                        <p class="form-error" th:if="${#fields.hasErrors('dni')}" th:errors="*{dni}"></p>
                     </div>
 
                     <!-- Teléfono -->
+                    <div class="form-group">
+                        <label for="vencimientoCarnet" class="form-label">Vencimiento del carnet</label>
+                        <input id="vencimientoCarnet"
+                               type="date"
+                               th:field="*{vencimientoCarnet}"
+                               class="form-input" />
+                    </div>
+
                     <div class="form-group">
                         <label for="telefono" class="form-label">Teléfono</label>
                         <input id="telefono"

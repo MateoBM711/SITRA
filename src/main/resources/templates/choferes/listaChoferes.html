@@ -74,7 +74,9 @@
                         <th class="col-dni">DNI</th>
                         <th class="col-telefono">Teléfono</th>
                         <th class="col-domicilio">Domicilio</th>
+                        <th class="col-camion">Camión</th>
                         <th class="col-estado">Estado</th>
+                        <th class="col-alerta"><span class="sr-only">Alertas</span></th>
                         <th class="col-acciones">Acciones</th>
                     </tr>
                     </thead>
@@ -82,7 +84,7 @@
 
                     <!-- Estado vacío -->
                     <tr th:if="${#lists.isEmpty(choferes)}" class="table-empty">
-                        <td colspan="6">
+                        <td colspan="8">
                             <div class="empty-state">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"
                                      viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -106,22 +108,41 @@
                         th:id="'fila-' + ${item.id}"
                         th:classappend="${!item.activo} ? 'fila-inactiva' : ''">
                         <td class="chofer-col-nombre">
-                            <span class="cell-primary" th:text="${item.nombre}">Nombre Apellido</span>
+                            <a th:href="@{/choferes/detalle/{id}(id=${item.id})}"
+                               class="cell-link"
+                               th:title="'Ver ' + ${item.nombre}">
+                                <span class="cell-primary" th:text="${item.nombre}">Nombre Apellido</span>
+                            </a>
                         </td>
                         <td class="chofer-col-dni" th:text="${item.dni}">00.000.000</td>
                         <td class="chofer-col-telefono" th:text="${item.telefono ?: '-'}">-</td>
                         <td class="chofer-col-domicilio" th:text="${item.domicilio ?: '-'}">-</td>
+                        <td class="chofer-col-camion" th:with="camion=${camionesPorChofer[item.id]}">
+                            <a th:if="${camion != null}"
+                               th:href="@{/camiones/detalle/{id}(id=${camion.id})}"
+                               class="cell-link"
+                               th:title="'Ver ' + ${camion.patente}"
+                               th:text="${camion.patente}">Patente</a>
+                            <span th:unless="${camion != null}">-</span>
+                        </td>
                         <td class="chofer-col-estado">
                             <span class="badge"
                                   th:classappend="${item.activo} ? 'badge--active' : 'badge--inactive'"
                                   th:text="${item.activo} ? 'Activo' : 'Inactivo'">Activo</span>
+                        </td>
+                        <td class="chofer-col-alerta">
+                            <span th:if="${item.carnetProximoAVencer}"
+                                  class="badge badge--warning"
+                                  th:title="|El carnet vence el ${#temporals.format(item.vencimientoCarnet, 'dd/MM/yyyy')}|">
+                                Carnet próximo a vencer
+                            </span>
                         </td>
                         <td class="chofer-col-acciones">
                             <div class="action-group">
                                 <!-- Ver detalle -->
                                 <a th:href="@{/choferes/detalle/{id}(id=${item.id})}"
                                    class="action-btn action-btn--view"
-                                   th:title="'Ver detalle de ' + ${item.nombre}">
+                                   th:title="'Ver ' + ${item.nombre}">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15"
                                          viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                          stroke-width="2" stroke-linecap="round"
@@ -211,28 +232,7 @@
 </div>
 <!-- /sitra-main -->
 
-<!-- Modal de confirmación de borrado -->
-<div id="modalConfirmarBorrado" class="modal-overlay" hidden>
-    <div class="modal-box modal-box--danger" role="alertdialog" aria-modal="true"
-         aria-describedby="modalBorradoTexto">
-        <div class="modal-box__icon">
-            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22"
-                 viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/>
-                <line x1="12" y1="9" x2="12" y2="13"/>
-                <line x1="12" y1="17" x2="12.01" y2="17"/>
-            </svg>
-        </div>
-        <p id="modalBorradoTexto" class="modal-box__texto">
-            ¿Confirma que desea eliminar a <strong id="modalBorradoNombre">este chofer</strong>?
-        </p>
-        <div class="modal-box__acciones">
-            <button type="button" class="btn btn--ghost" id="modalBorradoCancelar">Cancelar</button>
-            <button type="button" class="btn btn--danger" id="modalBorradoConfirmar">Eliminar chofer</button>
-        </div>
-    </div>
-</div>
+<th:block th:replace="~{fragments/confirmModal :: modalConfirmarBorrado}"></th:block>
 
 <!-- Scripts compartidos -->
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
@@ -246,48 +246,6 @@
             row.style.display = (!q || texto.includes(q)) ? '' : 'none';
         });
     }
-
-    // Confirmación de borrado mediante modal propio
-    const modalBorrado = document.getElementById('modalConfirmarBorrado');
-    const modalBorradoNombreEl = document.getElementById('modalBorradoNombre');
-    const btnModalCancelar = document.getElementById('modalBorradoCancelar');
-    const btnModalConfirmar = document.getElementById('modalBorradoConfirmar');
-    let formPendienteDeBorrado = null;
-
-    function confirmarBorrado(event, form) {
-        event.preventDefault();
-        const fila = form.closest('tr');
-        const nombre = fila.querySelector('.cell-primary')?.textContent?.trim() ?? 'este chofer';
-
-        formPendienteDeBorrado = form;
-        modalBorradoNombreEl.textContent = nombre;
-        modalBorrado.hidden = false;
-        btnModalConfirmar.focus();
-
-        return false;
-    }
-
-    function cerrarModalBorrado() {
-        modalBorrado.hidden = true;
-        formPendienteDeBorrado = null;
-    }
-
-    btnModalCancelar.addEventListener('click', cerrarModalBorrado);
-
-    btnModalConfirmar.addEventListener('click', () => {
-        if (formPendienteDeBorrado) {
-            formPendienteDeBorrado.submit();
-        }
-        cerrarModalBorrado();
-    });
-
-    modalBorrado.addEventListener('click', (event) => {
-        if (event.target === modalBorrado) cerrarModalBorrado();
-    });
-
-    document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && !modalBorrado.hidden) cerrarModalBorrado();
-    });
 </script>
 
 </body>

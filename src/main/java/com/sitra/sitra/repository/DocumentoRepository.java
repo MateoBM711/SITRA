@@ -10,6 +10,7 @@ import java.util.List;
 
 @Repository
 public interface DocumentoRepository extends JpaRepository<Documento, Long> {
+    boolean existsByCamionId(Long camionId);
     List<Documento> findByCamionIdAndActivoTrue(Long camionId);
     List<Documento> findByCamionIdAndTipoAndActivoTrue(Long camionId, TipoDocumento tipo);
     List<Documento> findByFechaVencimientoBeforeAndActivoTrue(LocalDate fecha);

@@ -119,7 +119,9 @@
                                type="text"
                                th:field="*{saldoLimite}"
                                class="form-input"
-                               placeholder="0"
+                               inputmode="decimal"
+                               autocomplete="off"
+                               placeholder="$ 0,00"
                                required
                                maxlength="150" />
                     </div>
@@ -293,7 +295,20 @@
     (() => {
         const cuit = document.getElementById('cuit');
         const telefono = document.getElementById('telefono');
+        const saldoLimite = document.getElementById('saldoLimite');
         const soloDigitos = (valor) => valor.replace(/\D/g, '');
+
+        const formatearImporte = (valor) => {
+            const importe = Math.abs(Number(valor));
+            return Number.isFinite(importe)
+                ? `$ ${importe.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+                : '';
+        };
+
+        const parsearImporte = (valor) => {
+            const normalizado = valor.replace(/[^\d,-]/g, '').replace(/\./g, '').replace(',', '.');
+            return Number.parseFloat(normalizado);
+        };
 
         const formatearCuit = (valor) => {
             const digitos = soloDigitos(valor).slice(0, 11);
@@ -311,6 +326,21 @@
 
         telefono.addEventListener('input', () => {
             telefono.value = soloDigitos(telefono.value).slice(0, 15);
+        });
+
+        // Thymeleaf entrega el valor inicial en el formato decimal del modelo (p. ej. 1000.00).
+        const saldoInicial = Number.parseFloat(saldoLimite.value);
+        saldoLimite.value = Number.isFinite(saldoInicial) ? formatearImporte(saldoInicial) : '';
+
+        saldoLimite.addEventListener('input', () => {
+            // Cada dígito representa centavos, igual que los importes del resto de la aplicación.
+            const centavos = soloDigitos(saldoLimite.value);
+            saldoLimite.value = centavos ? formatearImporte(Number(centavos) / 100) : '';
+        });
+
+        saldoLimite.form.addEventListener('submit', () => {
+            const importe = parsearImporte(saldoLimite.value);
+            if (Number.isFinite(importe)) saldoLimite.value = importe.toFixed(2);
         });
     })();
 </script>

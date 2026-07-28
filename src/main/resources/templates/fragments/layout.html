@@ -44,6 +44,8 @@
     <link rel="stylesheet" href="/style/proveedores/formularioProveedor.css" th:href="@{/style/proveedores/formularioProveedor.css}" />
     <link rel="stylesheet" href="/style/sidebar-toggle.css" th:href="@{/style/sidebar-toggle.css}" />
     <link rel="stylesheet" href="/style/choferes/listaChoferes.css" th:href="@{/style/choferes/listaChoferes.css}" />
+    <link rel="stylesheet" href="/style/camiones/listaCamiones.css" th:href="@{/style/camiones/listaCamiones.css}" />
+    <link rel="stylesheet" href="/style/camiones/formularioCamion.css" th:href="@{/style/camiones/formularioCamion.css}" />
     <!-- Design tokens del sistema como CSS custom properties -->
 </head>
 
@@ -160,12 +162,12 @@
                    th:classappend="${#strings.contains(currentUri, '/viajes')} ? 'sidebar__link--active'"
                    class="sidebar__link">
                     <svg class="sidebar__link-icon" xmlns="http://www.w3.org/2000/svg"
-                         width="17" height="17" viewBox="0 0 24 24" fill="none"
-                         stroke="currentColor" stroke-width="2"
-                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M3 12h18"/>
-                        <path d="M3 6l9-3 9 3"/>
-                        <path d="M3 18l9 3 9-3"/>
+                         width="17" height="17" viewBox="0 0 1024 1024" fill="none"
+                         stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"
+                         aria-hidden="true">
+                        <circle cx="176" cy="800" r="82" fill="currentColor" stroke="none"/>
+                        <path d="M700 240H446C286 240 286 472 446 504L554 536C714 568 714 800 554 800H300" stroke-width="100"/>
+                        <circle cx="798" cy="240" r="82" fill="currentColor" stroke="none"/>
                     </svg>
                     <span>Viajes</span>
                 </a>
@@ -317,8 +319,8 @@
      Sin parametros.
      ════════════════════════════════════════════════════════════════ -->
 <th:block th:fragment="scripts">
-    <!-- ── Sidebar desplegable ── -->
     <script th:src="@{/js/sidebar-toggle.js}"></script>
+    <script th:src="@{/js/confirmar-borrado.js}"></script>
 </th:block>
 
 

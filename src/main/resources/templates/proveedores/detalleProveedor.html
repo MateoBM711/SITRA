@@ -31,10 +31,10 @@
             <div class="saldo-total-container">
                 <span class="saldo-label">Saldo Actual:</span>
                 <span id="saldoBannerTexto" class="saldo-valor"
-                      th:classappend="${proveedor.saldoLimite != null and proveedor.saldoActual > proveedor.saldoLimite} ? 'saldo-valor--limite-excedido' : ''"
+                      th:classappend="${proveedor.saldoLimite != null and proveedor.saldoActual <= -proveedor.saldoLimite} ? 'saldo-valor--limite-excedido' : ''"
                       th:text="${proveedor.saldoFormateado(proveedor.saldoActual)}">$ 0,00</span>
                 <span id="avisoPagoPendiente" class="badge badge--pago-pendiente"
-                      th:classappend="${proveedor.saldoLimite != null and proveedor.saldoActual > proveedor.saldoLimite} ? '' : 'hidden'">
+                      th:classappend="${proveedor.saldoLimite != null and proveedor.saldoActual <= -proveedor.saldoLimite} ? '' : 'hidden'">
                     Se debe pagar
                 </span>
             </div>
@@ -129,7 +129,7 @@
                             <dt>Saldo Actual</dt>
                             <dd id="saldoActualTexto"
                                 th:attr="data-saldo=${proveedor.saldoActual},data-saldo-limite=${proveedor.saldoLimite}"
-                                th:classappend="${proveedor.saldoLimite != null and proveedor.saldoActual > proveedor.saldoLimite} ? 'saldo-valor--limite-excedido' : ''"
+                                th:classappend="${proveedor.saldoLimite != null and proveedor.saldoActual <= -proveedor.saldoLimite} ? 'saldo-valor--limite-excedido' : ''"
                                 th:text="${proveedor.saldoFormateado(proveedor.saldoActual)}">$ 0,00</dd>
                         </div>
                         <div class="detalle-item">
@@ -166,22 +166,38 @@
                         <tr>
                             <th scope="col">Fecha</th>
                             <th scope="col">Tipo</th>
+                            <th scope="col">Factura</th>
                             <th scope="col">Monto</th>
                             <th scope="col">Saldo</th>
+                            <th scope="col">Acciones</th>
                         </tr>
                         </thead>
                         <tbody id="historial-movimientos-body">
-                        <tr th:each="movimiento : ${movimientos}">
+                        <tr th:each="movimiento : ${movimientos}"
+                            th:attr="data-movimiento-id=${movimiento.id},data-tipo=${movimiento.tipo},data-monto=${movimiento.monto},data-comprobante=${movimiento.comprobante}">
                             <td th:text="${movimiento.fechaFormateada}">12/07/2026</td>
                             <td><span class="movimiento-tipo"
                                       th:classappend="${movimiento.tipoClase}"
                                       th:text="${movimiento.tipoDescripcion}">Pago parcial</span></td>
+                            <td th:text="${movimiento.comprobante}">FCC-0001-00004821</td>
                             <td th:class="${movimiento.montoClase}"
                                 th:text="${movimiento.montoFormateado}">-$ 1.000,00</td>
                             <td th:text="${movimiento.saldoPosteriorFormateado}">$ 0,00</td>
+                            <td>
+                                <div class="movimiento-acciones">
+                                    <button type="button" class="movimiento-accion movimiento-accion--editar" title="Editar movimiento">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                                        <span class="sr-only">Editar</span>
+                                    </button>
+                                    <button type="button" class="movimiento-accion movimiento-accion--eliminar" title="Eliminar movimiento">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                                        <span class="sr-only">Eliminar</span>
+                                    </button>
+                                </div>
+                            </td>
                         </tr>
                         <tr id="historial-vacio" th:if="${#lists.isEmpty(movimientos)}">
-                            <td colspan="4" class="historial-movimientos__vacio">
+                            <td colspan="6" class="historial-movimientos__vacio">
                                 Todavía no se registraron movimientos en esta sesión.
                             </td>
                         </tr>
@@ -224,6 +240,21 @@
                 </small>
             </label>
 
+            <div id="datos-factura-proveedor" class="modal-factura hidden" aria-hidden="true">
+                <label class="modal-campo" for="tipo-factura-proveedor">
+                    <span>Tipo de factura</span>
+                    <select id="tipo-factura-proveedor" name="tipoFactura">
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                        <option value="C">C</option>
+                    </select>
+                </label>
+                <label class="modal-campo" for="numero-factura-proveedor">
+                    <span>Número de factura <small>(opcional)</small></span>
+                    <input id="numero-factura-proveedor" name="numeroFactura" type="text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="00002-00000000">
+                </label>
+            </div>
+
             <div class="modal-form__acciones">
                 <button id="cancelar-modal-proveedor" type="button" class="btn btn--outline">Cancelar</button>
                 <button type="submit" class="btn btn--primary">Registrar</button>
@@ -231,6 +262,7 @@
         </form>
     </div>
 </div>
+<th:block th:replace="~{fragments/confirmModal :: modalConfirmarBorrado}"></th:block>
 <!-- Scripts compartidos -->
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
 <script th:inline="javascript">
@@ -249,12 +281,30 @@
         const radiosTipo = document.querySelectorAll('input[name="tipoMovimientoProveedor"]');
         const inputMonto = document.getElementById('monto-movimiento-proveedor');
         const montoError = document.getElementById('montoProveedorError');
+        const datosFactura = document.getElementById('datos-factura-proveedor');
+        const tipoFactura = document.getElementById('tipo-factura-proveedor');
+        const numeroFactura = document.getElementById('numero-factura-proveedor');
+        const tituloModal = document.getElementById('modal-titulo-prov');
+        const botonGuardar = form.querySelector('button[type="submit"]');
+        const modalBorrado = document.getElementById('modalConfirmarBorrado');
+        const nombreBorrado = document.getElementById('modalBorradoNombre');
+        const confirmarBorrado = document.getElementById('modalBorradoConfirmar');
+        const cancelarBorrado = document.getElementById('modalBorradoCancelar');
 
         let saldoActual = parseFloat(saldoTexto.dataset.saldo) || 0;
         const saldoLimite = parseFloat(saldoTexto.dataset.saldoLimite);
+        let movimientoEnEdicion = null;
+        let movimientoPendienteDeBorrado = null;
 
         function tipoSeleccionado() {
             return document.querySelector('input[name="tipoMovimientoProveedor"]:checked').value;
+        }
+
+        function formatearNumeroFactura(valor) {
+            const digitos = valor.replace(/\D/g, '');
+            const puntoVenta = digitos.slice(0, 5);
+            const numero = digitos.slice(5, 13);
+            return numero ? `${puntoVenta}-${numero}` : puntoVenta;
         }
 
         function formatearMonto(valor) {
@@ -275,7 +325,7 @@
         }
 
         function actualizarEstadoLimite() {
-            const limiteExcedido = Number.isFinite(saldoLimite) && saldoActual > saldoLimite;
+            const limiteExcedido = Number.isFinite(saldoLimite) && saldoActual <= -saldoLimite;
             saldoTexto.classList.toggle('saldo-valor--limite-excedido', limiteExcedido);
             saldoBanner.classList.toggle('saldo-valor--limite-excedido', limiteExcedido);
             avisoPago.classList.toggle('hidden', !limiteExcedido);
@@ -284,8 +334,13 @@
         actualizarEstadoLimite();
 
         function abrirModal() {
+            movimientoEnEdicion = null;
+            tituloModal.textContent = 'Registrar movimiento';
+            botonGuardar.textContent = 'Registrar';
             document.querySelector('input[name="tipoMovimientoProveedor"][value="pago-parcial"]').checked = true;
             inputMonto.value = '';
+            tipoFactura.value = 'A';
+            numeroFactura.value = '';
             montoError.hidden = true;
             actualizarEstadoInputMonto();
             overlay.classList.remove('hidden');
@@ -294,11 +349,12 @@
 
         function cerrarModal() {
             overlay.classList.add('hidden');
+            movimientoEnEdicion = null;
         }
 
         function actualizarEstadoInputMonto() {
-            if (tipoSeleccionado() === 'pago-total') {
-                inputMonto.value = '';
+            if (tipoSeleccionado() === 'pago-total' && movimientoEnEdicion === null) {
+                inputMonto.value = formatearMonto(Math.abs(saldoActual));
                 inputMonto.disabled = true;
                 inputMonto.required = false;
                 montoError.hidden = true;
@@ -306,17 +362,26 @@
                 inputMonto.disabled = false;
                 inputMonto.required = true;
             }
+            const esFactura = tipoSeleccionado() === 'factura-compra';
+            datosFactura.classList.toggle('hidden', !esFactura);
+            datosFactura.setAttribute('aria-hidden', String(!esFactura));
         }
 
         function agregarFilaHistorial(movimiento) {
             if (filaVacia) filaVacia.remove();
 
             const fila = document.createElement('tr');
+            fila.dataset.movimientoId = movimiento.id;
+            fila.dataset.tipo = movimiento.tipoCodigo;
+            fila.dataset.monto = movimiento.montoValor;
+            fila.dataset.comprobante = movimiento.comprobante;
             fila.innerHTML = `
                 <td>${movimiento.fecha}</td>
                 <td><span class="movimiento-tipo ${movimiento.tipoClase}">${movimiento.tipo}</span></td>
+                <td>${movimiento.comprobante}</td>
                 <td class="${movimiento.montoClase}">${movimiento.monto}</td>
                 <td>${movimiento.saldo}</td>
+                <td><div class="movimiento-acciones"><button type="button" class="movimiento-accion movimiento-accion--editar" title="Editar movimiento"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg><span class="sr-only">Editar</span></button><button type="button" class="movimiento-accion movimiento-accion--eliminar" title="Eliminar movimiento"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg><span class="sr-only">Eliminar</span></button></div></td>
             `;
             tbody.insertBefore(fila, tbody.firstChild);
         }
@@ -331,11 +396,62 @@
 
         radiosTipo.forEach((radio) => radio.addEventListener('change', actualizarEstadoInputMonto));
 
+        tbody.addEventListener('click', (e) => {
+            const accion = e.target.closest('.movimiento-accion');
+            if (!accion) return;
+
+            const fila = accion.closest('tr');
+            const movimientoId = fila.dataset.movimientoId;
+            if (accion.classList.contains('movimiento-accion--editar')) {
+                movimientoEnEdicion = movimientoId;
+                document.querySelector(`input[name="tipoMovimientoProveedor"][value="${fila.dataset.tipo}"]`).checked = true;
+                inputMonto.value = formatearMonto(Number(fila.dataset.monto));
+                const factura = fila.dataset.comprobante.match(/^([ABC])-(.+)$/);
+                tipoFactura.value = factura ? factura[1] : 'A';
+                numeroFactura.value = factura ? formatearNumeroFactura(factura[2]) : '';
+                tituloModal.textContent = 'Editar movimiento';
+                botonGuardar.textContent = 'Guardar cambios';
+                montoError.hidden = true;
+                overlay.classList.remove('hidden');
+                actualizarEstadoInputMonto();
+                inputMonto.focus();
+                return;
+            }
+
+            movimientoPendienteDeBorrado = movimientoId;
+            nombreBorrado.textContent = 'este movimiento';
+            modalBorrado.hidden = false;
+            confirmarBorrado.focus();
+        });
+
+        cancelarBorrado.addEventListener('click', () => {
+            movimientoPendienteDeBorrado = null;
+            modalBorrado.hidden = true;
+        });
+
+        confirmarBorrado.addEventListener('click', async () => {
+            if (movimientoPendienteDeBorrado === null) return;
+            const movimientoId = movimientoPendienteDeBorrado;
+            movimientoPendienteDeBorrado = null;
+            modalBorrado.hidden = true;
+            try {
+                const respuesta = await fetch(`/proveedores/detalle/${encodeURIComponent(form.dataset.proveedorCuit)}/movimientos/${encodeURIComponent(movimientoId)}`, {method: 'DELETE'});
+                if (!respuesta.ok) throw new Error('No se pudo eliminar el movimiento.');
+                window.location.reload();
+            } catch (error) {
+                window.alert('No se pudo eliminar el movimiento. Intentá nuevamente.');
+            }
+        });
+
         inputMonto.addEventListener('input', () => {
             // Cada dígito ingresado representa centavos: 10000 → $ 100,00.
             const centavos = inputMonto.value.replace(/\D/g, '');
             inputMonto.value = centavos ? formatearMonto(Number(centavos) / 100) : '';
             montoError.hidden = true;
+        });
+
+        numeroFactura.addEventListener('input', () => {
+            numeroFactura.value = formatearNumeroFactura(numeroFactura.value);
         });
 
         form.addEventListener('submit', async function (e) {
@@ -350,14 +466,26 @@
             }
 
             try {
-                const respuesta = await fetch(`/proveedores/detalle/${encodeURIComponent(form.dataset.proveedorCuit)}/movimientos`, {
-                    method: 'POST',
+                const endpoint = movimientoEnEdicion === null
+                    ? `/proveedores/detalle/${encodeURIComponent(form.dataset.proveedorCuit)}/movimientos`
+                    : `/proveedores/detalle/${encodeURIComponent(form.dataset.proveedorCuit)}/movimientos/${encodeURIComponent(movimientoEnEdicion)}`;
+                const respuesta = await fetch(endpoint, {
+                    method: movimientoEnEdicion === null ? 'POST' : 'PUT',
                     headers: {'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'},
-                    body: new URLSearchParams({tipo, monto: String(valor)})
+                    body: new URLSearchParams({
+                        tipo,
+                        monto: String(valor),
+                        tipoFactura: tipoFactura.value,
+                        numeroFactura: numeroFactura.value
+                    })
                 });
 
                 if (!respuesta.ok) throw new Error('No se pudo guardar el movimiento.');
 
+                if (movimientoEnEdicion !== null) {
+                    window.location.reload();
+                    return;
+                }
                 const movimiento = await respuesta.json();
                 saldoActual = Number(movimiento.saldoActual);
                 actualizarSaldoEnPantalla();

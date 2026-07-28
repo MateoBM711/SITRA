@@ -93,12 +93,16 @@ public class ClienteController {
     }
 
 
-    // Baja logica del cliente
+    // Elimina definitivamente los clientes sin historial; conserva una baja lógica si ya tienen movimientos.
     @PostMapping("/eliminar/{id}")
     public String eliminarCliente(@PathVariable Long id) {
         clienteRepository.findById(id).ifPresent(cliente -> {
-            cliente.setActivo(false);
-            clienteRepository.save(cliente);
+            if (movimientoClienteRepository.existsByClienteId(id)) {
+                cliente.setActivo(false);
+                clienteRepository.save(cliente);
+            } else {
+                clienteRepository.delete(cliente);
+            }
         });
 
         return "redirect:/clientes";
@@ -133,13 +137,28 @@ public class ClienteController {
                                                           @RequestParam(name = "numeroFactura", required = false) String numeroFactura) {
         MovimientoCliente movimiento = clienteService.registrarMovimiento(id, tipo, monto, tipoFactura, numeroFactura);
         return new MovimientoClienteResponse(
-                movimiento.getFechaFormateada(), movimiento.getTipoDescripcion(), movimiento.getTipoClase(),
+                movimiento.getId(), movimiento.getTipo(), movimiento.getMonto(), movimiento.getFechaFormateada(), movimiento.getTipoDescripcion(), movimiento.getTipoClase(),
                 movimiento.getComprobante(), movimiento.getMontoFormateado(), movimiento.getMontoClase(),
                 movimiento.getSaldoPosteriorFormateado(), movimiento.getSaldoPosterior()
         );
     }
 
-    public record MovimientoClienteResponse(String fecha, String tipo, String tipoClase, String comprobante,
+    @PutMapping("/detalle/{id}/movimientos/{movimientoId}")
+    @ResponseBody
+    public void editarMovimiento(@PathVariable Long id, @PathVariable Long movimientoId,
+                                 @RequestParam String tipo, @RequestParam BigDecimal monto,
+                                 @RequestParam(required = false) String tipoFactura,
+                                 @RequestParam(required = false) String numeroFactura) {
+        clienteService.editarMovimiento(id, movimientoId, tipo, monto, tipoFactura, numeroFactura);
+    }
+
+    @DeleteMapping("/detalle/{id}/movimientos/{movimientoId}")
+    @ResponseBody
+    public void eliminarMovimiento(@PathVariable Long id, @PathVariable Long movimientoId) {
+        clienteService.eliminarMovimiento(id, movimientoId);
+    }
+
+    public record MovimientoClienteResponse(Long id, String tipoCodigo, BigDecimal montoValor, String fecha, String tipo, String tipoClase, String comprobante,
                                             String monto, String montoClase, String saldo, BigDecimal saldoActual) {
     }
 

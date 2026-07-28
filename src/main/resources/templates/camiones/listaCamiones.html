@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+
+<head th:replace="~{fragments/layout :: head('Camiones')}"></head>
+
+<body class="sitra-layout">
+
+<!-- Sidebar compartido -->
+<nav th:replace="~{fragments/layout :: sidebar}"></nav>
+
+<!-- Área principal -->
+<div class="sitra-main">
+
+    <!-- Header compartido -->
+    <header th:replace="~{fragments/layout :: header('Camiones')}"></header>
+
+    <!-- ── Contenido de la página ── -->
+    <main class="sitra-content" id="main-content">
+
+        <!-- Banner título de sección -->
+        <div class="banner-container">
+            <div class="page-banner">
+                <div class="page-banner__text">
+                    <h2 class="page-banner__title">Gestión de Camiones</h2>
+                    <p class="page-banner__subtitle">Administrá la flota de camiones registrados en el sistema.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tarjeta contenedora de la tabla -->
+        <div class="data-card">
+
+            <!-- Barra de herramientas: búsqueda + agregar camión + contador -->
+            <div class="data-card__toolbar">
+                <div class="toolbar__search" role="search">
+                    <label for="tableSearch" class="sr-only">Buscar camión</label>
+                    <svg class="toolbar__search-icon" xmlns="http://www.w3.org/2000/svg"
+                         width="15" height="15" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"/>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                    </svg>
+                    <input id="tableSearch"
+                           type="search"
+                           class="toolbar__search-input"
+                           placeholder="Buscar por patente o chofer…"
+                           autocomplete="off"
+                           oninput="filtrarTabla(this.value)" />
+                </div>
+                <div class="toolbar__actions">
+                    <a th:href="@{/camiones/nuevo}" class="btn btn--primary">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                             viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                             stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+                             aria-hidden="true">
+                            <line x1="12" y1="5" x2="12" y2="19"/>
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                        </svg>
+                        Nuevo Camión
+                    </a>
+                    <span class="toolbar__count">
+                            <span th:text="${#lists.size(camiones)}">0</span> camión(es)
+                        </span>
+                </div>
+            </div>
+
+            <!-- ── TABLA PRINCIPAL ── -->
+            <div class="table-wrapper">
+                <table class="data-table" id="tablaCamiones">
+                    <thead>
+                    <tr>
+                        <th class="col-patente">Patente</th>
+                        <th class="col-chofer">Chofer asignado</th>
+                        <th class="col-documentos">Documentos</th>
+                        <th class="col-estado">Estado</th>
+                        <th class="col-acciones">Acciones</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+
+                    <!-- Estado vacío -->
+                    <tr th:if="${#lists.isEmpty(camiones)}" class="table-empty">
+                        <td colspan="5">
+                            <div class="empty-state">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"
+                                     viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                     stroke-width="1.5" stroke-linecap="round"
+                                     stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="1" y="3" width="15" height="13" rx="2"/>
+                                    <path d="M16 8h4l3 5v3h-7V8z"/>
+                                    <circle cx="5.5" cy="18.5" r="2.5"/>
+                                    <circle cx="18.5" cy="18.5" r="2.5"/>
+                                </svg>
+                                <p>No hay camiones registrados.</p>
+                                <a th:href="@{/camiones/nuevo}" class="btn btn--primary btn--sm">
+                                    Agregar el primero
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+
+                    <!-- Iteración sobre la lista -->
+                    <tr th:each="item : ${camiones}" th:id="'fila-' + ${item.id}">
+                        <td class="camion-col-patente">
+                            <a th:href="@{/camiones/detalle/{id}(id=${item.id})}" class="cell-link"
+                               th:title="'Ver ' + ${item.patente}">
+                                <span class="cell-primary" th:text="${item.patente}">AB123CD</span>
+                            </a>
+                        </td>
+                        <td class="camion-col-chofer">
+                            <a th:if="${item.chofer != null}"
+                               th:href="@{/choferes/detalle/{id}(id=${item.chofer.id})}"
+                               class="cell-link"
+                               th:title="'Ver ' + ${item.chofer.nombre}"
+                               th:text="${item.chofer.nombre}">Chofer</a>
+                            <span th:unless="${item.chofer != null}">Sin asignar</span>
+                        </td>
+                        <td class="camion-col-documentos"
+                            th:with="vencidos=${item.cantidadDocumentosVencidos}, proximos=${item.cantidadDocumentosProximosAVencer}">
+                            <a th:href="@{/camiones/detalle/{id}(id=${item.id})}"
+                               class="badge badge--documents"
+                               th:classappend="${vencidos > 0} ? 'badge--danger' : (${proximos > 0} ? 'badge--warning' : 'badge--success')"
+                               th:title="${vencidos > 0} ? 'Ver documentos vencidos' : (${proximos > 0} ? 'Ver documentos próximos a vencer' : 'Ver documentos')">
+                                <span th:if="${vencidos > 0}" th:text="${vencidos + ' vencido(s)'}">1 vencido</span>
+                                <span th:if="${vencidos == 0 and proximos > 0}" th:text="${proximos + ' próximo(s) a vencer'}">1 próximo a vencer</span>
+                                <span th:if="${vencidos == 0 and proximos == 0}">Documentación al día</span>
+                            </a>
+                        </td>
+                        <td class="camion-col-estado">
+                            <span class="badge"
+                                  th:classappend="${item.activo} ? 'badge--active' : 'badge--inactive'"
+                                  th:text="${item.activo} ? 'Activo' : 'Inactivo'">Activo</span>
+                        </td>
+                        <td class="camion-col-acciones">
+                            <div class="action-group">
+                                <!-- Ver detalle -->
+                                <a th:href="@{/camiones/detalle/{id}(id=${item.id})}"
+                                   class="action-btn action-btn--view"
+                                   th:title="'Ver detalle de ' + ${item.patente}">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15"
+                                         viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                         stroke-width="2" stroke-linecap="round"
+                                         stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                        <circle cx="12" cy="12" r="3"/>
+                                    </svg>
+                                    <span class="sr-only">Ver</span>
+                                </a>
+                                <!-- Editar -->
+                                <a th:href="@{/camiones/editar/{id}(id=${item.id})}"
+                                   class="action-btn action-btn--edit"
+                                   th:title="'Editar ' + ${item.patente}">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15"
+                                         viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                         stroke-width="2" stroke-linecap="round"
+                                         stroke-linejoin="round" aria-hidden="true">
+                                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                                    </svg>
+                                    <span class="sr-only">Editar</span>
+                                </a>
+                                <!-- Borrar -->
+                                <form th:action="@{/camiones/eliminar/{id}(id=${item.id})}"
+                                      method="post"
+                                      th:id="'form-borrar-' + ${item.id}"
+                                      onsubmit="return confirmarBorrado(event, this)">
+                                    <th:block th:if="${_csrf != null}">
+                                        <input type="hidden"
+                                               th:name="${_csrf.parameterName}"
+                                               th:value="${_csrf.token}" />
+                                    </th:block>
+                                    <button type="submit"
+                                            class="action-btn action-btn--delete"
+                                            th:title="'Borrar ' + ${item.patente}">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15"
+                                             viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                             stroke-width="2" stroke-linecap="round"
+                                             stroke-linejoin="round" aria-hidden="true">
+                                            <polyline points="3 6 5 6 21 6"/>
+                                            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                                            <path d="M10 11v6"/>
+                                            <path d="M14 11v6"/>
+                                            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+                                        </svg>
+                                        <span class="sr-only">Borrar</span>
+                                    </button>
+                                </form>
+                                <!-- Reactivar: solo disponible para camiones inactivos -->
+                                <form th:if="${!item.activo}"
+                                      th:action="@{/camiones/reactivar/{id}(id=${item.id})}"
+                                      method="post">
+                                    <th:block th:if="${_csrf != null}">
+                                        <input type="hidden"
+                                               th:name="${_csrf.parameterName}"
+                                               th:value="${_csrf.token}" />
+                                    </th:block>
+                                    <button type="submit"
+                                            class="action-btn action-btn--reactivate"
+                                            th:title="'Reactivar ' + ${item.patente}">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15"
+                                             viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                             stroke-width="2" stroke-linecap="round"
+                                             stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M20 11a8.1 8.1 0 0 0-15.5-2M4 5v4h4"/>
+                                            <path d="M4 13a8.1 8.1 0 0 0 15.5 2M20 19v-4h-4"/>
+                                        </svg>
+                                        <span class="sr-only">Reactivar</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+
+                    </tbody>
+                </table>
+            </div>
+            <!-- /table-wrapper -->
+
+        </div>
+        <!-- /data-card -->
+
+    </main>
+</div>
+<!-- /sitra-main -->
+
+<th:block th:replace="~{fragments/confirmModal :: modalConfirmarBorrado}"></th:block>
+
+<!-- Scripts compartidos -->
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+<script>
+    // ── Filtrado client-side de la tabla ──────────────────────────
+    function filtrarTabla(query) {
+        const q = query.toLowerCase().trim();
+        document.querySelectorAll('#tablaCamiones tbody tr:not(.table-empty)').forEach(row => {
+            const texto = row.textContent.toLowerCase();
+            row.style.display = (!q || texto.includes(q)) ? '' : 'none';
+        });
+    }
+</script>
+
+</body>
+</html>

@@ -2,8 +2,11 @@ package com.sitra.sitra.model;
 
 import jakarta.persistence.*;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+
+import com.sitra.sitra.util.PatenteCamion;
 
 @Entity
 @Table(name = "camiones")
@@ -13,10 +16,10 @@ public class Camion {
     @Column(name = "id")
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 10)
+    @Column(nullable = false, unique = true, length = 9)
     private String patente;
 
-    @ManyToOne
+    @OneToOne
     @JoinColumn(name = "chofer_id")
     private Chofer chofer;
 
@@ -41,7 +44,7 @@ public class Camion {
     }
 
     public String getPatente() {
-        return patente;
+        return PatenteCamion.formatear(patente);
     }
 
     public void setPatente(String patente) {
@@ -66,6 +69,26 @@ public class Camion {
 
     public void addDocumento(Documento documento){
         documentos.add(documento);
+    }
+
+    public long getCantidadDocumentosVencidos() {
+        LocalDate hoy = LocalDate.now();
+        return documentos.stream()
+                .filter(Documento::isActivo)
+                .filter(documento -> documento.getFechaVencimiento() != null)
+                .filter(documento -> documento.getFechaVencimiento().isBefore(hoy))
+                .count();
+    }
+
+    public long getCantidadDocumentosProximosAVencer() {
+        LocalDate hoy = LocalDate.now();
+        LocalDate limite = hoy.plusMonths(1);
+        return documentos.stream()
+                .filter(Documento::isActivo)
+                .filter(documento -> documento.getFechaVencimiento() != null)
+                .filter(documento -> !documento.getFechaVencimiento().isBefore(hoy))
+                .filter(documento -> !documento.getFechaVencimiento().isAfter(limite))
+                .count();
     }
 
     public boolean isActivo() {

@@ -7,4 +7,8 @@ import java.util.List;
 
 public interface MovimientoClienteRepository extends JpaRepository<MovimientoCliente, Long> {
     List<MovimientoCliente> findByClienteIdOrderByFechaDescIdDesc(Long clienteId);
+
+    List<MovimientoCliente> findByClienteIdOrderByFechaAscIdAsc(Long clienteId);
+
+    boolean existsByClienteId(Long clienteId);
 }

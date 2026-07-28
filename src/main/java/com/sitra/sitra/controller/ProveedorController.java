@@ -48,12 +48,18 @@ public class ProveedorController {
     @ResponseBody
     public MovimientoProveedorResponse registrarMovimiento(@PathVariable String cuit,
                                                             @RequestParam(name = "tipo") String tipo,
-                                                            @RequestParam(name = "monto", required = false) BigDecimal monto) {
-        MovimientoProveedor movimiento = proveedorService.registrarMovimiento(cuit, tipo, monto);
+                                                            @RequestParam(name = "monto", required = false) BigDecimal monto,
+                                                            @RequestParam(name = "tipoFactura", required = false) String tipoFactura,
+                                                            @RequestParam(name = "numeroFactura", required = false) String numeroFactura) {
+        MovimientoProveedor movimiento = proveedorService.registrarMovimiento(cuit, tipo, monto, tipoFactura, numeroFactura);
         return new MovimientoProveedorResponse(
+                movimiento.getId(),
+                movimiento.getTipo(),
+                movimiento.getMonto(),
                 movimiento.getFechaFormateada(),
                 movimiento.getTipoDescripcion(),
                 movimiento.getTipoClase(),
+                movimiento.getComprobante(),
                 movimiento.getMontoFormateado(),
                 movimiento.getMontoClase(),
                 movimiento.getSaldoPosteriorFormateado(),
@@ -61,7 +67,22 @@ public class ProveedorController {
         );
     }
 
-    public record MovimientoProveedorResponse(String fecha, String tipo, String tipoClase, String monto,
+    @PutMapping("/detalle/{cuit}/movimientos/{movimientoId}")
+    @ResponseBody
+    public void editarMovimiento(@PathVariable String cuit, @PathVariable Long movimientoId,
+                                 @RequestParam String tipo, @RequestParam BigDecimal monto,
+                                 @RequestParam(required = false) String tipoFactura,
+                                 @RequestParam(required = false) String numeroFactura) {
+        proveedorService.editarMovimiento(cuit, movimientoId, tipo, monto, tipoFactura, numeroFactura);
+    }
+
+    @DeleteMapping("/detalle/{cuit}/movimientos/{movimientoId}")
+    @ResponseBody
+    public void eliminarMovimiento(@PathVariable String cuit, @PathVariable Long movimientoId) {
+        proveedorService.eliminarMovimiento(cuit, movimientoId);
+    }
+
+    public record MovimientoProveedorResponse(Long id, String tipoCodigo, BigDecimal montoValor, String fecha, String tipo, String tipoClase, String comprobante, String monto,
                                               String montoClase, String saldo, BigDecimal saldoActual) {
     }
 
@@ -117,8 +138,12 @@ public class ProveedorController {
     @PostMapping("/eliminar/{cuit}")
     public String eliminarProveedor(@PathVariable String cuit) {
         proveedorRepository.findById(cuit).ifPresent(proveedor -> {
-            proveedor.setActivo(false);
-            proveedorRepository.save(proveedor);
+            if (movimientoProveedorRepository.existsByProveedorCuit(cuit)) {
+                proveedor.setActivo(false);
+                proveedorRepository.save(proveedor);
+            } else {
+                proveedorRepository.delete(proveedor);
+            }
         });
 
         return "redirect:/proveedores";

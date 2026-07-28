@@ -107,6 +107,21 @@ public class Proveedor {
         return saldoLimite;
     }
 
+    /**
+     * Crédito aún utilizable del proveedor. El saldo actual es negativo cuando
+     * existe deuda, por lo que se descuenta su valor absoluto del límite.
+     */
+    public BigDecimal getSaldoDisponible() {
+        if (saldoLimite == null) {
+            return null;
+        }
+
+        BigDecimal saldoDeuda = saldoActual == null || saldoActual.signum() >= 0
+                ? BigDecimal.ZERO
+                : saldoActual.abs();
+        return saldoLimite.subtract(saldoDeuda);
+    }
+
     public void setSaldoLimite(BigDecimal saldoLimite) {
         this.saldoLimite = saldoLimite;
     }

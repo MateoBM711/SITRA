@@ -32,16 +32,20 @@ public class MovimientoProveedor {
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal monto;
 
+    @Column
+    private String comprobante;
+
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal saldoPosterior;
 
     public MovimientoProveedor() {
     }
 
-    public MovimientoProveedor(String proveedorCuit, String tipo, BigDecimal monto, BigDecimal saldoPosterior) {
+    public MovimientoProveedor(String proveedorCuit, String tipo, BigDecimal monto, String comprobante, BigDecimal saldoPosterior) {
         this.proveedorCuit = proveedorCuit;
         this.tipo = tipo;
         this.monto = monto;
+        this.comprobante = comprobante;
         this.saldoPosterior = saldoPosterior;
         this.fecha = LocalDateTime.now();
     }
@@ -66,6 +70,26 @@ public class MovimientoProveedor {
         return monto;
     }
 
+    public void setTipo(String tipo) {
+        this.tipo = tipo;
+    }
+
+    public void setMonto(BigDecimal monto) {
+        this.monto = monto;
+    }
+
+    public String getComprobante() {
+        return comprobante == null || comprobante.isBlank() ? "-" : comprobante;
+    }
+
+    public void setComprobante(String comprobante) {
+        this.comprobante = comprobante;
+    }
+
+    public void setSaldoPosterior(BigDecimal saldoPosterior) {
+        this.saldoPosterior = saldoPosterior;
+    }
+
     public BigDecimal getSaldoPosterior() {
         return saldoPosterior;
     }
@@ -88,11 +112,11 @@ public class MovimientoProveedor {
     }
 
     public String getMontoClase() {
-        return "factura-compra".equals(tipo) ? "text-red-600" : "text-emerald-600";
+        return "factura-compra".equals(tipo) ? "" : "text-emerald-600";
     }
 
     public String getMontoFormateado() {
-        return ("factura-compra".equals(tipo) ? "+" : "-") + formatearMonto(monto);
+        return ("factura-compra".equals(tipo) ? "-" : "+") + formatearMonto(monto);
     }
 
     public String getSaldoPosteriorFormateado() {

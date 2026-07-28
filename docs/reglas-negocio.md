@@ -4,15 +4,21 @@ Este documento reúne las reglas funcionales implementadas actualmente en el sis
 
 ---
 
-# Baja lógica
+# Eliminación de registros
 
-Los registros no se eliminan físicamente de la base de datos.
+Al eliminar un registro, el sistema verifica si tiene actividad asociada.
 
-Cuando un usuario elimina un cliente o proveedor:
+Si no tiene actividad, se elimina físicamente. Si tiene actividad, se realiza una baja lógica:
 
 - Se cambia el campo `activo` a `false`.
 - El registro permanece almacenado.
 - Los listados únicamente muestran registros activos.
+
+Actualmente se considera actividad asociada:
+
+- Clientes y proveedores: movimientos de cuenta corriente.
+- Choferes: un camión asignado.
+- Camiones: documentos asociados.
 
 ---
 

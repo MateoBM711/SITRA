@@ -31,29 +31,84 @@
     margin-top: 4px;
 }
 
-.saldo-total-container {
+.cobrado-carousel {
     background-color: #eef2ff;
     border: 1px solid #c7d2fe;
     border-radius: 8px;
-    padding: 15px 20px;
     display: flex;
-    flex-direction: column;
     align-items: center;
     justify-content: center;
-    flex-basis: 30%;
+    flex: 0 0 30%;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
 }
 
-.saldo-label {
-    font-size: 25px;
+.cobrado-carousel__viewport {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.cobrado-carousel__track {
+    display: flex;
+    transition: transform .3s ease;
+}
+
+.cobrado-carousel__slide {
+    flex: 0 0 100%;
+    padding: 15px 8px 10px;
+    text-align: center;
+}
+
+.cobrado-carousel__label {
+    display: block;
+    font-size: var(--font-size-sm);
     font-weight: 600;
     color: #4338ca;
 }
 
-.saldo-valor {
-    font-size: 18px;
+.cobrado-carousel__amount {
+    display: block;
+    font-size: 26px;
     font-weight: 800;
     color: #1e3a8a;
+    margin-top: 6px;
+}
+
+.cobrado-carousel__control {
+    border: 0;
+    background: transparent;
+    color: #4338ca;
+    cursor: pointer;
+    font-size: 28px;
+    line-height: 1;
+    padding: 8px;
+}
+
+.cobrado-carousel__control:hover {
+    color: #1e3a8a;
+}
+
+.cobrado-carousel__dots {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+    padding-bottom: 8px;
+}
+
+.cobrado-carousel__dots button {
+    width: 6px;
+    height: 6px;
+    border: 0;
+    border-radius: 50%;
+    padding: 0;
+    background: #a5b4fc;
+    cursor: pointer;
+}
+
+.cobrado-carousel__dots button.is-active {
+    background: #4338ca;
+    transform: scale(1.25);
 }
 
 /* ── Botones ─────────────────────────────────────────────────── */
@@ -111,6 +166,8 @@
     position: relative;
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
 }
 
 .toolbar__search-icon {
@@ -141,6 +198,41 @@
 .toolbar__search-input:focus {
     border-color: var(--color-secondary);
     box-shadow: 0 0 0 3px rgba(59,130,246,.16);
+}
+
+.toolbar__filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 36px;
+    padding: 0 var(--space-sm);
+    border: 1px solid #c7d2fe;
+    border-radius: var(--radius-sm);
+    background-color: #eef2ff;
+    color: #4338ca;
+    font-size: var(--font-size-sm);
+    white-space: nowrap;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.toolbar__filter-remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    margin-left: 2px;
+    border-radius: 50%;
+    color: inherit;
+    text-decoration: none;
+}
+
+.toolbar__filter-remove:hover,
+.toolbar__filter-remove:focus-visible {
+    background-color: #c7d2fe;
+    outline: none;
 }
 
 .toolbar__count {
@@ -222,7 +314,7 @@
     font-weight: 700;
 }
 
-.viaje-col-acciones {
+.viajes-lista .viaje-col-acciones {
     width: 90px;
     text-align: center;
 }
@@ -232,15 +324,27 @@
     color: var(--color-primary-container);
 }
 
-/* ── Botones de acción ───────────────────────────────────────── */
-.action-group {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
+.viajes-lista .viaje-cell-link {
+    color: var(--color-primary-container);
+    font-weight: 700;
+    text-decoration: none;
 }
 
-.action-btn {
+.viajes-lista .viaje-cell-link:hover {
+    color: var(--color-secondary);
+    text-decoration: underline;
+}
+
+/* ── Botones de acción ───────────────────────────────────────── */
+.viajes-lista .action-group {
+    display: flex;
+    align-items: center;
+    justify-content: left;
+    gap: 6px;
+    width: 100%;
+}
+
+.viajes-lista .action-btn {
     width: 32px;
     height: 32px;
     display: inline-flex;
@@ -255,19 +359,19 @@
     transition: background .15s, border-color .15s, color .15s;
 }
 
-.action-btn--view:hover {
+.viajes-lista .action-btn--view:hover {
     background-color: var(--color-surface-container);
     border-color: var(--color-outline-variant);
     color: var(--color-on-surface);
 }
 
-.action-btn--edit:hover {
+.viajes-lista .action-btn--edit:hover {
     background-color: var(--color-surface-container-high);
     border-color: var(--color-secondary);
     color: var(--color-secondary);
 }
 
-.action-btn--delete:hover {
+.viajes-lista .action-btn--delete:hover {
     background-color: #fee2e2;
     border-color: var(--color-error);
     color: var(--color-error);

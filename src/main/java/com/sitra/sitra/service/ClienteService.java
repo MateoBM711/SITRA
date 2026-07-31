@@ -23,13 +23,13 @@ public class ClienteService {
         this.clienteRepository = clienteRepository;
         this.movimientoClienteRepository = movimientoClienteRepository;
     }
-    public Double calcularSaldoTotal() {
+    public Double calcularSaldoTotal(Long usuarioId) {
         // Llama al repositorio (usando la Opción 2 que vimos antes)
-        Double total = clienteRepository.obtenerSaldoTotal();
+        Double total = clienteRepository.obtenerSaldoTotal(usuarioId);
         return (total != null) ? total : 0.0;
     }
-    public String calcularSaldoTotalFormateado() {
-        Double total = calcularSaldoTotal();
+    public String calcularSaldoTotalFormateado(Long usuarioId) {
+        Double total = calcularSaldoTotal(usuarioId);
         DecimalFormatSymbols symbols = new DecimalFormatSymbols();
         symbols.setGroupingSeparator('.');
         symbols.setDecimalSeparator(',');
@@ -37,21 +37,21 @@ public class ClienteService {
         return "$ " + df.format(total);
     }
 
-    public void validarUnicidad(Cliente cliente) {
+    public void validarUnicidad(Cliente cliente, Long usuarioId) {
         Map<String, String> errores = new HashMap<>();
         boolean esEdicion = cliente.getId() != null;
 
         boolean cuitDuplicado = esEdicion
-                ? clienteRepository.existsByCuitAndIdNot(cliente.getCuit(), cliente.getId())
-                : clienteRepository.existsByCuit(cliente.getCuit());
+                ? clienteRepository.existsByCuitAndUsuarioIdAndIdNot(cliente.getCuit(), usuarioId, cliente.getId())
+                : clienteRepository.existsByCuitAndUsuarioId(cliente.getCuit(), usuarioId);
 
         if (cuitDuplicado) {
             errores.put("cuit", "Ya existe un cliente con ese CUIT.");
         }
 
         boolean razonSocialDuplicada = esEdicion
-                ? clienteRepository.existsByRazonSocialIgnoreCaseAndIdNot(cliente.getRazonSocial(), cliente.getId())
-                : clienteRepository.existsByRazonSocialIgnoreCase(cliente.getRazonSocial());
+                ? clienteRepository.existsByRazonSocialIgnoreCaseAndUsuarioIdAndIdNot(cliente.getRazonSocial(), usuarioId, cliente.getId())
+                : clienteRepository.existsByRazonSocialIgnoreCaseAndUsuarioId(cliente.getRazonSocial(), usuarioId);
 
         if (razonSocialDuplicada) {
             errores.put("razonSocial", "Ya existe un cliente con esa razón social.");
@@ -63,9 +63,9 @@ public class ClienteService {
     }
 
     @Transactional
-    public MovimientoCliente registrarMovimiento(Long clienteId, String tipo, BigDecimal monto,
+    public MovimientoCliente registrarMovimiento(Long clienteId, Long usuarioId, String tipo, BigDecimal monto,
                                                  String tipoFactura, String numeroFactura) {
-        Cliente cliente = clienteRepository.findById(clienteId).orElseThrow();
+        Cliente cliente = clienteRepository.findByIdAndUsuarioId(clienteId, usuarioId).orElseThrow();
         BigDecimal saldoActual = cliente.getSaldoActual() == null ? BigDecimal.ZERO : cliente.getSaldoActual();
         BigDecimal montoMovimiento;
 
@@ -91,30 +91,31 @@ public class ClienteService {
         cliente.setSaldoActual(saldoActual);
         clienteRepository.save(cliente);
         String comprobante = crearComprobante(tipo, tipoFactura, numeroFactura);
-        return movimientoClienteRepository.save(
-                new MovimientoCliente(clienteId, tipo, montoMovimiento, comprobante, saldoActual));
+        MovimientoCliente movimiento = new MovimientoCliente(clienteId, tipo, montoMovimiento, comprobante, saldoActual);
+        movimiento.setUsuarioId(usuarioId);
+        return movimientoClienteRepository.save(movimiento);
     }
 
     @Transactional
-    public void editarMovimiento(Long clienteId, Long movimientoId, String tipo, BigDecimal monto,
+    public void editarMovimiento(Long clienteId, Long usuarioId, Long movimientoId, String tipo, BigDecimal monto,
                                  String tipoFactura, String numeroFactura) {
-        MovimientoCliente movimiento = obtenerMovimientoDelCliente(clienteId, movimientoId);
+        MovimientoCliente movimiento = obtenerMovimientoDelCliente(clienteId, usuarioId, movimientoId);
         validarTipoYMonto(tipo, monto);
         movimiento.setTipo(tipo);
         movimiento.setMonto(monto);
         movimiento.setComprobante(crearComprobante(tipo, tipoFactura, numeroFactura));
-        recalcularSaldos(clienteId);
+        recalcularSaldos(clienteId, usuarioId);
     }
 
     @Transactional
-    public void eliminarMovimiento(Long clienteId, Long movimientoId) {
-        movimientoClienteRepository.delete(obtenerMovimientoDelCliente(clienteId, movimientoId));
-        recalcularSaldos(clienteId);
+    public void eliminarMovimiento(Long clienteId, Long usuarioId, Long movimientoId) {
+        movimientoClienteRepository.delete(obtenerMovimientoDelCliente(clienteId, usuarioId, movimientoId));
+        recalcularSaldos(clienteId, usuarioId);
     }
 
-    private MovimientoCliente obtenerMovimientoDelCliente(Long clienteId, Long movimientoId) {
+    private MovimientoCliente obtenerMovimientoDelCliente(Long clienteId, Long usuarioId, Long movimientoId) {
         MovimientoCliente movimiento = movimientoClienteRepository.findById(movimientoId).orElseThrow();
-        if (!clienteId.equals(movimiento.getClienteId())) {
+        if (!clienteId.equals(movimiento.getClienteId()) || !usuarioId.equals(movimiento.getUsuarioId())) {
             throw new IllegalArgumentException("El movimiento no pertenece al cliente.");
         }
         return movimiento;
@@ -127,9 +128,9 @@ public class ClienteService {
         validarMonto(monto);
     }
 
-    private void recalcularSaldos(Long clienteId) {
-        Cliente cliente = clienteRepository.findById(clienteId).orElseThrow();
-        var movimientos = movimientoClienteRepository.findByClienteIdOrderByFechaAscIdAsc(clienteId);
+    private void recalcularSaldos(Long clienteId, Long usuarioId) {
+        Cliente cliente = clienteRepository.findByIdAndUsuarioId(clienteId, usuarioId).orElseThrow();
+        var movimientos = movimientoClienteRepository.findByClienteIdAndUsuarioIdOrderByFechaAscIdAsc(clienteId, usuarioId);
         BigDecimal saldoActual = cliente.getSaldoActual() == null ? BigDecimal.ZERO : cliente.getSaldoActual();
 
         // Se recupera el saldo anterior al primer movimiento y se vuelve a aplicar cada movimiento en orden.

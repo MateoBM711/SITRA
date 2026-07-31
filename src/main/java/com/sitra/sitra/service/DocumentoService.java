@@ -21,32 +21,32 @@ public class DocumentoService {
     }
 
     // Devuelve los documentos activos de un camion
-    public List<Documento> listarActivosPorCamion(Long camionId) {
-        return documentoRepository.findByCamionIdAndActivoTrue(camionId);
+    public List<Documento> listarActivosPorCamion(Long camionId, Long usuarioId) {
+        return documentoRepository.findByCamionIdAndUsuarioIdAndActivoTrue(camionId, usuarioId);
     }
 
     // Devuelve el documento activo de un tipo puntual para un camion (VTV, seguro, etc.)
-    public Documento buscarActivoPorTipo(Long camionId, TipoDocumento tipo) {
-        return documentoRepository.findByCamionIdAndTipoAndActivoTrue(camionId, tipo)
+    public Documento buscarActivoPorTipo(Long camionId, Long usuarioId, TipoDocumento tipo) {
+        return documentoRepository.findByCamionIdAndUsuarioIdAndTipoAndActivoTrue(camionId, usuarioId, tipo)
                 .stream()
                 .findFirst()
                 .orElse(null);
     }
 
     // Devuelve los documentos vencidos (fechaVencimiento anterior a hoy) que siguen activos
-    public List<Documento> listarVencidos() {
-        return documentoRepository.findByFechaVencimientoBeforeAndActivoTrue(LocalDate.now());
+    public List<Documento> listarVencidos(Long usuarioId) {
+        return documentoRepository.findByUsuarioIdAndFechaVencimientoBeforeAndActivoTrue(usuarioId, LocalDate.now());
     }
 
     // Devuelve los documentos activos que van a vencer entre hoy y la fecha limite indicada
-    public List<Documento> listarProximosAVencer(LocalDate fechaLimite) {
-        return documentoRepository.findByFechaVencimientoBeforeAndActivoTrue(fechaLimite);
+    public List<Documento> listarProximosAVencer(Long usuarioId, LocalDate fechaLimite) {
+        return documentoRepository.findByUsuarioIdAndFechaVencimientoBeforeAndActivoTrue(usuarioId, fechaLimite);
     }
 
     // Registra un nuevo documento para un camion.
     // Si ya existia un documento activo del mismo tipo, lo marca como inactivo (se conserva el historial).
-    public Documento guardarDocumento(Camion camion, Documento nuevoDocumento) {
-        Documento actual = buscarActivoPorTipo(camion.getId(), nuevoDocumento.getTipo());
+    public Documento guardarDocumento(Camion camion, Long usuarioId, Documento nuevoDocumento) {
+        Documento actual = buscarActivoPorTipo(camion.getId(), usuarioId, nuevoDocumento.getTipo());
 
         if (actual != null) {
             actual.setActivo(false);
@@ -54,6 +54,7 @@ public class DocumentoService {
         }
 
         nuevoDocumento.setCamion(camion);
+        nuevoDocumento.setUsuarioId(usuarioId);
         nuevoDocumento.setActivo(true);
         return documentoRepository.save(nuevoDocumento);
     }

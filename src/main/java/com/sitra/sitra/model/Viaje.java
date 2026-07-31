@@ -12,6 +12,9 @@ public class Viaje {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "usuario_id")
+    private Long usuarioId;
+
     @OneToOne
     @JoinColumn(name = "camion_id")
     private Camion camion;
@@ -29,11 +32,16 @@ public class Viaje {
     private String destino;
     private Double kilometros;
     private Double precioCombustible;
-    private Double montoCobrado;
+    // Se conserva el nombre de columna anterior para no perder los valores ya almacenados.
+    @Column(name = "monto_cobrado")
+    private Double ingresoBruto;
+
+    @Column(nullable = false)
+    private boolean activo = true;
 
     public Viaje(){}
 
-    public Viaje(Camion camion, Chofer chofer, Cliente cliente, LocalDate fecha, String origen, String destino, Double kilometros, Double precioCombustible, Double montoCobrado) {
+    public Viaje(Camion camion, Chofer chofer, Cliente cliente, LocalDate fecha, String origen, String destino, Double kilometros, Double precioCombustible, Double ingresoBruto) {
         this.camion = camion;
         this.chofer = chofer;
         this.cliente = cliente;
@@ -42,7 +50,7 @@ public class Viaje {
         this.destino = destino;
         this.kilometros = kilometros;
         this.precioCombustible = precioCombustible;
-        this.montoCobrado = montoCobrado;
+        this.ingresoBruto = ingresoBruto;
     }
 
     public Long getId() {
@@ -51,6 +59,14 @@ public class Viaje {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public Long getUsuarioId() {
+        return usuarioId;
+    }
+
+    public void setUsuarioId(Long usuarioId) {
+        this.usuarioId = usuarioId;
     }
 
     public Chofer getChofer() {
@@ -117,11 +133,19 @@ public class Viaje {
         this.camion = camion;
     }
 
-    public Double getMontoCobrado() {
-        return montoCobrado;
+    public Double getIngresoBruto() {
+        return ingresoBruto;
     }
 
-    public void setMontoCobrado(Double montoCobrado) {
-        this.montoCobrado = montoCobrado;
+    public void setIngresoBruto(Double ingresoBruto) {
+        this.ingresoBruto = ingresoBruto;
+    }
+
+    public boolean isActivo() {
+        return activo;
+    }
+
+    public void setActivo(boolean activo) {
+        this.activo = activo;
     }
 }

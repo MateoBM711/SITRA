@@ -2,7 +2,16 @@ package com.sitra.sitra;
 
 import com.sitra.sitra.model.Cliente;
 import com.sitra.sitra.model.TipoResponsabilidadAfip;
+import com.sitra.sitra.model.Usuario;
 import com.sitra.sitra.repository.ClienteRepository;
+import com.sitra.sitra.repository.CamionRepository;
+import com.sitra.sitra.repository.ChoferRepository;
+import com.sitra.sitra.repository.DocumentoRepository;
+import com.sitra.sitra.repository.MovimientoClienteRepository;
+import com.sitra.sitra.repository.MovimientoProveedorRepository;
+import com.sitra.sitra.repository.ProveedorRepository;
+import com.sitra.sitra.repository.ViajeRepository;
+import com.sitra.sitra.service.AuthService;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -18,8 +27,21 @@ public class SitraApplication {
     }
 
     @Bean
-    CommandLineRunner cargarClientesDeEjemplo(ClienteRepository clienteRepository) {
+    CommandLineRunner cargarDatosIniciales(ClienteRepository clienteRepository,
+                                           CamionRepository camionRepository,
+                                           ChoferRepository choferRepository,
+                                           DocumentoRepository documentoRepository,
+                                           MovimientoClienteRepository movimientoClienteRepository,
+                                           MovimientoProveedorRepository movimientoProveedorRepository,
+                                           ProveedorRepository proveedorRepository,
+                                           ViajeRepository viajeRepository,
+                                           AuthService authService) {
         return args -> {
+            Usuario administrador = authService.crearAdministradorInicialSiNoExiste();
+            asignarRegistrosExistentesAlAdministrador(
+                    administrador.getId(), clienteRepository, camionRepository, choferRepository,
+                    documentoRepository, movimientoClienteRepository, movimientoProveedorRepository,
+                    proveedorRepository, viajeRepository);
             if (clienteRepository.count() > 0) {
                 return;
             }
@@ -33,6 +55,7 @@ public class SitraApplication {
                     TipoResponsabilidadAfip.RESPONSABLE_INSCRIPTO
             );
             clienteUno.setSaldoActual(new BigDecimal("152300.50"));
+            clienteUno.setUsuarioId(administrador.getId());
 
             Cliente clienteDos = new Cliente(
                     "Logistica del Sur SA",
@@ -43,6 +66,7 @@ public class SitraApplication {
                     TipoResponsabilidadAfip.RESPONSABLE_INSCRIPTO
             );
             clienteDos.setSaldoActual(new BigDecimal("84500.00"));
+            clienteDos.setUsuarioId(administrador.getId());
 
             Cliente clienteTres = new Cliente(
                     "Distribuidora Centro",
@@ -53,6 +77,7 @@ public class SitraApplication {
                     TipoResponsabilidadAfip.MONOTRIBUTO
             );
             clienteTres.setSaldoActual(new BigDecimal("0.00"));
+            clienteTres.setUsuarioId(administrador.getId());
 
             Cliente clienteInactivo = new Cliente(
                     "Cliente dado de baja",
@@ -63,11 +88,47 @@ public class SitraApplication {
                     TipoResponsabilidadAfip.CONSUMIDOR_FINAL
             );
             clienteInactivo.setActivo(false);
+            clienteInactivo.setUsuarioId(administrador.getId());
 
             clienteRepository.save(clienteUno);
             clienteRepository.save(clienteDos);
             clienteRepository.save(clienteTres);
             clienteRepository.save(clienteInactivo);
         };
+    }
+
+    private void asignarRegistrosExistentesAlAdministrador(Long usuarioId,
+                                                            ClienteRepository clienteRepository,
+                                                            CamionRepository camionRepository,
+                                                            ChoferRepository choferRepository,
+                                                            DocumentoRepository documentoRepository,
+                                                            MovimientoClienteRepository movimientoClienteRepository,
+                                                            MovimientoProveedorRepository movimientoProveedorRepository,
+                                                            ProveedorRepository proveedorRepository,
+                                                            ViajeRepository viajeRepository) {
+        var clientes = clienteRepository.findAllByUsuarioIdIsNull();
+        clientes.forEach(cliente -> cliente.setUsuarioId(usuarioId));
+        clienteRepository.saveAll(clientes);
+        var camiones = camionRepository.findAllByUsuarioIdIsNull();
+        camiones.forEach(camion -> camion.setUsuarioId(usuarioId));
+        camionRepository.saveAll(camiones);
+        var choferes = choferRepository.findAllByUsuarioIdIsNull();
+        choferes.forEach(chofer -> chofer.setUsuarioId(usuarioId));
+        choferRepository.saveAll(choferes);
+        var documentos = documentoRepository.findAllByUsuarioIdIsNull();
+        documentos.forEach(documento -> documento.setUsuarioId(usuarioId));
+        documentoRepository.saveAll(documentos);
+        var movimientosCliente = movimientoClienteRepository.findAllByUsuarioIdIsNull();
+        movimientosCliente.forEach(movimiento -> movimiento.setUsuarioId(usuarioId));
+        movimientoClienteRepository.saveAll(movimientosCliente);
+        var movimientosProveedor = movimientoProveedorRepository.findAllByUsuarioIdIsNull();
+        movimientosProveedor.forEach(movimiento -> movimiento.setUsuarioId(usuarioId));
+        movimientoProveedorRepository.saveAll(movimientosProveedor);
+        var proveedores = proveedorRepository.findAllByUsuarioIdIsNull();
+        proveedores.forEach(proveedor -> proveedor.setUsuarioId(usuarioId));
+        proveedorRepository.saveAll(proveedores);
+        var viajes = viajeRepository.findAllByUsuarioIdIsNull();
+        viajes.forEach(viaje -> viaje.setUsuarioId(usuarioId));
+        viajeRepository.saveAll(viajes);
     }
 }

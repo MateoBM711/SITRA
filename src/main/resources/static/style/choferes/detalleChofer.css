@@ -224,6 +224,41 @@
     text-align: right;
 }
 
+.viajes-resumen {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-sm);
+}
+
+.viajes-resumen__item {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: var(--space-xs);
+    align-items: baseline;
+    padding: var(--space-sm);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+}
+
+.viajes-resumen__label {
+    grid-column: 1 / -1;
+    font-size: var(--font-size-xs);
+    color: var(--color-outline);
+    font-weight: 600;
+}
+
+.viajes-resumen__valor {
+    font-size: var(--font-size-xl);
+    color: var(--color-primary-container);
+    line-height: 1.2;
+}
+
+.viajes-resumen__texto {
+    font-size: var(--font-size-xs);
+    color: var(--color-on-surface-variant);
+}
+
 /* ── Acciones dentro de una sección de detalle ───────────────── */
 .detalle-seccion__acciones {
     margin-top: var(--space-md);
@@ -247,5 +282,9 @@
 
     .banner-container {
         flex-direction: column;
+    }
+
+    .viajes-resumen {
+        grid-template-columns: 1fr;
     }
 }

@@ -1,7 +1,6 @@
 package com.sitra.sitra.config;
 
 import com.sitra.sitra.model.Chofer;
-import com.sitra.sitra.repository.ChoferRepository;
 import org.springframework.format.Formatter;
 import org.springframework.stereotype.Component;
 
@@ -18,19 +17,16 @@ import java.util.Locale;
 @Component
 public class ChoferFormatter implements Formatter<Chofer> {
 
-    private final ChoferRepository choferRepository;
-
-    public ChoferFormatter(ChoferRepository choferRepository) {
-        this.choferRepository = choferRepository;
-    }
-
     // String -> Chofer (se ejecuta al hacer POST /camiones/guardar)
     @Override
     public Chofer parse(String text, Locale locale) {
         if (text == null || text.isBlank()) {
             return null;
         }
-        return choferRepository.findById(Long.valueOf(text)).orElse(null);
+        // El controlador resuelve este id filtrado por el usuario autenticado.
+        Chofer chofer = new Chofer();
+        chofer.setId(Long.valueOf(text));
+        return chofer;
     }
 
     // Chofer -> String (se ejecuta al renderizar el <select>, para marcar

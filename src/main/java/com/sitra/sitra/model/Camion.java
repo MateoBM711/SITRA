@@ -16,6 +16,9 @@ public class Camion {
     @Column(name = "id")
     private Long id;
 
+    @Column(name = "usuario_id")
+    private Long usuarioId;
+
     @Column(nullable = false, unique = true, length = 9)
     private String patente;
 
@@ -41,6 +44,14 @@ public class Camion {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public Long getUsuarioId() {
+        return usuarioId;
+    }
+
+    public void setUsuarioId(Long usuarioId) {
+        this.usuarioId = usuarioId;
     }
 
     public String getPatente() {

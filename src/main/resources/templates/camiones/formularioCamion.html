@@ -94,6 +94,28 @@
 
 
             <!-- ── Acciones ── -->
+            <fieldset class="form-section">
+                <div class="form-section__title">Vencimiento de documentos</div>
+                <div class="form-grid form-grid--2">
+                    <div class="form-group">
+                        <label for="vencimientoVtv" class="form-label">VTV</label>
+                        <input id="vencimientoVtv" name="vencimientoVtv" type="date" class="form-input"
+                               th:value="${vencimientoVtv}" />
+                    </div>
+                    <div class="form-group">
+                        <label for="vencimientoSeguro" class="form-label">Seguro</label>
+                        <input id="vencimientoSeguro" name="vencimientoSeguro" type="date" class="form-input"
+                               th:value="${vencimientoSeguro}" />
+                    </div>
+                    <div class="form-group">
+                        <label for="vencimientoPatente" class="form-label">Patente</label>
+                        <input id="vencimientoPatente" name="vencimientoPatente" type="date" class="form-input"
+                               th:value="${vencimientoPatente}" />
+                    </div>
+                </div>
+                <small class="form-hint">Completá la fecha de vencimiento de cada documento disponible.</small>
+            </fieldset>
+
             <div class="form-actions">
                 <a th:href="@{/camiones}" class="btn btn-volver">
                     <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15"

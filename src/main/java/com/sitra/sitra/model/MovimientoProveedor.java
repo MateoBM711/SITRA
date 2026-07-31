@@ -20,6 +20,9 @@ public class MovimientoProveedor {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "usuario_id")
+    private Long usuarioId;
+
     @Column(name = "proveedor_cuit", nullable = false)
     private String proveedorCuit;
 
@@ -56,6 +59,14 @@ public class MovimientoProveedor {
 
     public String getProveedorCuit() {
         return proveedorCuit;
+    }
+
+    public Long getUsuarioId() {
+        return usuarioId;
+    }
+
+    public void setUsuarioId(Long usuarioId) {
+        this.usuarioId = usuarioId;
     }
 
     public LocalDateTime getFecha() {

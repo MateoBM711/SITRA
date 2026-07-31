@@ -23,10 +23,18 @@
                     <p class="page-banner__subtitle">Registrá y administrá los proveedores de servicios y materiales.</p>
                 </div>
             </div>
-            <div class="saldo-total-container">
-                <span class="saldo-label">Saldo pendiente:</span>
-                <span class="saldo-valor" th:text="${saldoTotal}">$ 0,00</span>
-            </div>
+            <section class="pendiente-carousel" aria-label="Resumen de saldo pendiente" data-pendiente-carousel>
+                <button class="pendiente-carousel__control" type="button" data-carousel-prev aria-label="Ver período anterior">&#8249;</button>
+                <div class="pendiente-carousel__viewport">
+                    <div class="pendiente-carousel__track" data-carousel-track>
+                        <article class="pendiente-carousel__slide"><span>Saldo pendiente esta semana</span><strong th:text="${pendienteSemana}">$ 0,00</strong></article>
+                        <article class="pendiente-carousel__slide"><span>Saldo pendiente este mes</span><strong th:text="${pendienteMes}">$ 0,00</strong></article>
+                        <article class="pendiente-carousel__slide"><span>Saldo pendiente total</span><strong th:text="${saldoTotal}">$ 0,00</strong></article>
+                    </div>
+                    <div class="pendiente-carousel__dots" role="tablist"><button type="button" data-carousel-dot aria-label="Semana"></button><button type="button" data-carousel-dot aria-label="Mes"></button><button type="button" data-carousel-dot aria-label="Total"></button></div>
+                </div>
+                <button class="pendiente-carousel__control" type="button" data-carousel-next aria-label="Ver período siguiente">&#8250;</button>
+            </section>
         </div>
         <!-- ── Tarjeta principal ── -->
         <div class="prov-card">
@@ -284,6 +292,20 @@
 <script th:src="@{/js/proveedores/listaProveedores.js}"></script>
 
 <script>
+    document.querySelectorAll('[data-pendiente-carousel]').forEach(carousel => {
+        const track = carousel.querySelector('[data-carousel-track]');
+        const dots = [...carousel.querySelectorAll('[data-carousel-dot]')];
+        let index = 0;
+        const mostrar = valor => {
+            index = (valor + dots.length) % dots.length;
+            track.style.transform = `translateX(-${index * 100}%)`;
+            dots.forEach((dot, i) => dot.classList.toggle('is-active', i === index));
+        };
+        carousel.querySelector('[data-carousel-prev]').addEventListener('click', () => mostrar(index - 1));
+        carousel.querySelector('[data-carousel-next]').addEventListener('click', () => mostrar(index + 1));
+        dots.forEach((dot, i) => dot.addEventListener('click', () => mostrar(i)));
+        mostrar(0);
+    });
     /* ── Filtrado client-side ───────────────────────────────────── */
     function filtrarProveedores(query) {
         const q = query.toLowerCase().trim();

@@ -5,13 +5,16 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface ChoferRepository extends JpaRepository<Chofer, Long> {
-    List<Chofer> findAllByOrderByActivoDescNombreAsc();
+    List<Chofer> findAllByUsuarioIdOrderByActivoDescNombreAsc(Long usuarioId);
+    List<Chofer> findAllByUsuarioIdIsNull();
+    Optional<Chofer> findByIdAndUsuarioId(Long id, Long usuarioId);
 
-    boolean existsByDni(String dni);
-    boolean existsByDniAndIdNot(String dni, Long id);
-    boolean existsByNombreIgnoreCase(String nombre);
+    boolean existsByDniAndUsuarioId(String dni, Long usuarioId);
+    boolean existsByDniAndUsuarioIdAndIdNot(String dni, Long usuarioId, Long id);
+    boolean existsByNombreIgnoreCaseAndUsuarioId(String nombre, Long usuarioId);
 
 }

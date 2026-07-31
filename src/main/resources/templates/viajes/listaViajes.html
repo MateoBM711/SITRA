@@ -3,7 +3,7 @@
 
 <head th:replace="~{fragments/layout :: head('Viajes')}"></head>
 
-<body class="sitra-layout">
+<body class="sitra-layout viajes-lista">
 
 <!-- Sidebar compartido -->
 <nav th:replace="~{fragments/layout :: sidebar}"></nav>
@@ -25,10 +25,35 @@
                     <p class="page-banner__subtitle">Administrá el listado de viajes registrados en el sistema.</p>
                 </div>
             </div>
-            <div class="saldo-total-container">
-                <span class="saldo-label">Total Cobrado:</span>
-                <span class="saldo-valor" th:text="${#numbers.formatCurrency(totalCobrado)}">$ 0,00</span>
-            </div>
+            <section class="cobrado-carousel" aria-label="Resumen de importes cobrados" data-cobrado-carousel>
+                <button class="cobrado-carousel__control" type="button" data-carousel-prev aria-label="Ver período anterior">
+                    &#8249;
+                </button>
+                <div class="cobrado-carousel__viewport">
+                    <div class="cobrado-carousel__track" data-carousel-track>
+                        <article class="cobrado-carousel__slide">
+                            <span class="cobrado-carousel__label">Cobrado esta semana</span>
+                            <strong class="cobrado-carousel__amount" th:text="${@viajeService.formatearIngresoBruto(cobradoSemana)}">$ 0,00</strong>
+                        </article>
+                        <article class="cobrado-carousel__slide">
+                            <span class="cobrado-carousel__label">Cobrado este mes</span>
+                            <strong class="cobrado-carousel__amount" th:text="${@viajeService.formatearIngresoBruto(cobradoMes)}">$ 0,00</strong>
+                        </article>
+                        <article class="cobrado-carousel__slide">
+                            <span class="cobrado-carousel__label">Cobrado total</span>
+                            <strong class="cobrado-carousel__amount" th:text="${@viajeService.formatearIngresoBruto(cobradoTotal)}">$ 0,00</strong>
+                        </article>
+                    </div>
+                    <div class="cobrado-carousel__dots" role="tablist" aria-label="Período mostrado">
+                        <button type="button" data-carousel-dot aria-label="Ver total semanal"></button>
+                        <button type="button" data-carousel-dot aria-label="Ver total mensual"></button>
+                        <button type="button" data-carousel-dot aria-label="Ver total acumulado"></button>
+                    </div>
+                </div>
+                <button class="cobrado-carousel__control" type="button" data-carousel-next aria-label="Ver período siguiente">
+                    &#8250;
+                </button>
+            </section>
         </div>
 
         <!-- Tarjeta contenedora de la tabla -->
@@ -51,6 +76,17 @@
                            placeholder="Buscar por origen, destino, chofer o patente…"
                            autocomplete="off"
                            oninput="filtrarTabla(this.value)" />
+                    <span th:if="${choferFiltro != null}" class="toolbar__filter-chip">
+                        Chofer: <strong th:text="${choferFiltro.nombre}">Nombre Apellido</strong>
+                        <a th:href="@{/viajes}" class="toolbar__filter-remove" title="Quitar filtro de chofer" aria-label="Quitar filtro de chofer">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14"
+                                 viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                 stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="18" y1="6" x2="6" y2="18"/>
+                                <line x1="6" y1="6" x2="18" y2="18"/>
+                            </svg>
+                        </a>
+                    </span>
                 </div>
                 <div class="toolbar__actions">
                     <a th:href="@{/viajes/nuevo}" class="btn btn--primary">
@@ -78,7 +114,7 @@
                         <th class="col-recorrido">Origen → Destino</th>
                         <th class="col-chofer">Chofer</th>
                         <th class="col-patente">Patente</th>
-                        <th class="col-monto">Monto Cobrado</th>
+                        <th class="col-monto">Ingreso bruto</th>
                         <th class="col-acciones">Acciones</th>
                     </tr>
                     </thead>
@@ -111,9 +147,24 @@
                         <td class="viaje-col-recorrido">
                             <span class="cell-primary" th:text="|${item.origen} → ${item.destino}|">Origen → Destino</span>
                         </td>
-                        <td class="viaje-col-chofer" th:text="${item.chofer != null ? item.chofer.nombre : '-'}">-</td>
-                        <td class="viaje-col-patente" th:text="${item.camion != null ? item.camion.patente : '-'}">-</td>
-                        <td class="viaje-col-monto" th:text="${item.montoCobradoFormateado}"*/>$ 0,00</td>
+                        <td class="viaje-col-chofer">
+                            <a th:if="${item.chofer != null}"
+                               th:href="@{/choferes/detalle/{id}(id=${item.chofer.id})}"
+                               class="viaje-cell-link"
+                               th:title="'Ver ' + ${item.chofer.nombre}"
+                               th:text="${item.chofer.nombre}">Chofer</a>
+                            <span th:unless="${item.chofer != null}">-</span>
+                        </td>
+                        <td class="viaje-col-patente">
+                            <a th:if="${item.camion != null}"
+                               th:href="@{/camiones/detalle/{id}(id=${item.camion.id})}"
+                               class="viaje-cell-link viaje-cell-link--patente"
+                               th:title="'Ver camión ' + ${item.camion.patente}"
+                               th:text="${item.camion.patente}">Patente</a>
+                            <span th:unless="${item.camion != null}">-</span>
+                        </td>
+                        <td class="viaje-col-monto"
+                            th:text="${@viajeService.formatearIngresoBruto(item.ingresoBruto)}">$ 0,00</td>
                         <td class="viaje-col-acciones">
                             <div class="action-group">
                                 <!-- Ver detalle -->
@@ -180,6 +231,8 @@
         </div>
         <!-- /data-card -->
 
+        <th:block th:replace="~{fragments/confirmModal :: modalConfirmarBorrado}"></th:block>
+
     </main>
 </div>
 <!-- /sitra-main -->
@@ -198,7 +251,7 @@
     }
 
     // ── Confirmación antes de borrar ──────────────────────────────
-    function confirmarBorrado(event, form) {
+    function confirmarBorradoNativo(event, form) {
         event.preventDefault();
         const fila   = form.closest('tr');
         const nombre = fila.querySelector('.cell-primary')?.textContent?.trim() ?? 'este viaje';
@@ -207,6 +260,26 @@
         }
         return false;
     }
+
+    document.querySelectorAll('[data-cobrado-carousel]').forEach(carousel => {
+        const track = carousel.querySelector('[data-carousel-track]');
+        const dots = [...carousel.querySelectorAll('[data-carousel-dot]')];
+        let index = 0;
+
+        const mostrar = nuevoIndice => {
+            index = (nuevoIndice + dots.length) % dots.length;
+            track.style.transform = `translateX(-${index * 100}%)`;
+            dots.forEach((dot, posicion) => {
+                dot.classList.toggle('is-active', posicion === index);
+                dot.setAttribute('aria-selected', posicion === index);
+            });
+        };
+
+        carousel.querySelector('[data-carousel-prev]').addEventListener('click', () => mostrar(index - 1));
+        carousel.querySelector('[data-carousel-next]').addEventListener('click', () => mostrar(index + 1));
+        dots.forEach((dot, posicion) => dot.addEventListener('click', () => mostrar(posicion)));
+        mostrar(0);
+    });
 </script>
 
 </body>

@@ -55,6 +55,17 @@
     color: #1e3a8a;            /* Color del monto */
 }
 
+.pendiente-carousel { background:#eef2ff; border:1px solid #c7d2fe; border-radius:8px; display:flex; align-items:center; justify-content:center; flex:0 0 30%; overflow:hidden; box-shadow:0 2px 4px rgba(0,0,0,.05); }
+.pendiente-carousel__viewport { flex:1; min-width:0; overflow:hidden; }
+.pendiente-carousel__track { display:flex; transition:transform .3s ease; }
+.pendiente-carousel__slide { flex:0 0 100%; padding:15px 8px 10px; text-align:center; }
+.pendiente-carousel__slide span { display:block; color:#4338ca; font-size:var(--font-size-sm); font-weight:600; }
+.pendiente-carousel__slide strong { display:block; color:#1e3a8a; font-size:26px; margin-top:6px; }
+.pendiente-carousel__control { border:0; background:transparent; color:#4338ca; cursor:pointer; font-size:28px; line-height:1; padding:8px; }
+.pendiente-carousel__dots { display:flex; justify-content:center; gap:5px; padding-bottom:8px; }
+.pendiente-carousel__dots button { width:6px; height:6px; border:0; border-radius:50%; padding:0; background:#a5b4fc; cursor:pointer; }
+.pendiente-carousel__dots button.is-active { background:#4338ca; transform:scale(1.25); }
+
 /* ── Botones ─────────────────────────────────────────────────── */
 .btn {
     display: inline-flex;

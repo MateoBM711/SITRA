@@ -13,6 +13,9 @@ public class Proveedor {
     @Column(name="cuit")
     private String cuit;
 
+    @Column(name = "usuario_id")
+    private Long usuarioId;
+
     @Column(nullable = false, length = 100)
     private String razonSocial;
 
@@ -50,6 +53,14 @@ public class Proveedor {
 
     public void setCuit(String cuit) {
         this.cuit = cuit;
+    }
+
+    public Long getUsuarioId() {
+        return usuarioId;
+    }
+
+    public void setUsuarioId(Long usuarioId) {
+        this.usuarioId = usuarioId;
     }
 
     public String getRazonSocial() {

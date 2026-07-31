@@ -20,6 +20,9 @@ public class MovimientoCliente {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "usuario_id")
+    private Long usuarioId;
+
     @Column(name = "cliente_id", nullable = false)
     private Long clienteId;
 
@@ -60,6 +63,18 @@ public class MovimientoCliente {
 
     public Long getClienteId() {
         return clienteId;
+    }
+
+    public Long getUsuarioId() {
+        return usuarioId;
+    }
+
+    public void setUsuarioId(Long usuarioId) {
+        this.usuarioId = usuarioId;
+    }
+
+    public LocalDateTime getFecha() {
+        return fecha;
     }
 
     public String getTipo() {

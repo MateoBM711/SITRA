@@ -13,6 +13,9 @@ public class Cliente {
     @Column(name = "cdoCliente")
     private Long id;
 
+    @Column(name = "usuario_id")
+    private Long usuarioId;
+
     @Column(nullable = false, length = 100)
     private String razonSocial;
 
@@ -53,6 +56,14 @@ public class Cliente {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public Long getUsuarioId() {
+        return usuarioId;
+    }
+
+    public void setUsuarioId(Long usuarioId) {
+        this.usuarioId = usuarioId;
     }
 
     public String getRazonSocial() {

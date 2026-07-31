@@ -23,13 +23,13 @@ public class ProveedorService {
     public void save(Proveedor proveedor){
         proveedorRepository.save(proveedor);
     }
-    public Double calcularSaldoTotal() {
+    public Double calcularSaldoTotal(Long usuarioId) {
         // Llama al repositorio (usando la Opción 2 que vimos antes)
-        Double total = proveedorRepository.obtenerSaldoTotal();
+        Double total = proveedorRepository.obtenerSaldoTotal(usuarioId);
         return (total != null) ? total : 0.0;
     }
-    public String calcularSaldoTotalFormateado() {
-        Double total = calcularSaldoTotal();
+    public String calcularSaldoTotalFormateado(Long usuarioId) {
+        Double total = calcularSaldoTotal(usuarioId);
         DecimalFormatSymbols symbols = new DecimalFormatSymbols();
         symbols.setGroupingSeparator('.');
         symbols.setDecimalSeparator(',');
@@ -38,9 +38,9 @@ public class ProveedorService {
     }
 
     @Transactional
-    public MovimientoProveedor registrarMovimiento(String cuit, String tipo, BigDecimal monto,
+    public MovimientoProveedor registrarMovimiento(String cuit, Long usuarioId, String tipo, BigDecimal monto,
                                                     String tipoFactura, String numeroFactura) {
-        Proveedor proveedor = proveedorRepository.findById(cuit).orElseThrow();
+        Proveedor proveedor = proveedorRepository.findByCuitAndUsuarioId(cuit, usuarioId).orElseThrow();
         BigDecimal saldoActual = proveedor.getSaldoActual() == null ? BigDecimal.ZERO : proveedor.getSaldoActual();
         BigDecimal montoMovimiento;
 
@@ -64,30 +64,32 @@ public class ProveedorService {
 
         proveedor.setSaldoActual(saldoActual);
         proveedorRepository.save(proveedor);
-        return movimientoProveedorRepository.save(new MovimientoProveedor(
-                cuit, tipo, montoMovimiento, crearComprobante(tipo, tipoFactura, numeroFactura), saldoActual));
+        MovimientoProveedor movimiento = new MovimientoProveedor(
+                cuit, tipo, montoMovimiento, crearComprobante(tipo, tipoFactura, numeroFactura), saldoActual);
+        movimiento.setUsuarioId(usuarioId);
+        return movimientoProveedorRepository.save(movimiento);
     }
 
     @Transactional
-    public void editarMovimiento(String cuit, Long movimientoId, String tipo, BigDecimal monto,
+    public void editarMovimiento(String cuit, Long usuarioId, Long movimientoId, String tipo, BigDecimal monto,
                                  String tipoFactura, String numeroFactura) {
-        MovimientoProveedor movimiento = obtenerMovimientoDelProveedor(cuit, movimientoId);
+        MovimientoProveedor movimiento = obtenerMovimientoDelProveedor(cuit, usuarioId, movimientoId);
         validarTipoYMonto(tipo, monto);
         movimiento.setTipo(tipo);
         movimiento.setMonto(monto);
         movimiento.setComprobante(crearComprobante(tipo, tipoFactura, numeroFactura));
-        recalcularSaldos(cuit);
+        recalcularSaldos(cuit, usuarioId);
     }
 
     @Transactional
-    public void eliminarMovimiento(String cuit, Long movimientoId) {
-        movimientoProveedorRepository.delete(obtenerMovimientoDelProveedor(cuit, movimientoId));
-        recalcularSaldos(cuit);
+    public void eliminarMovimiento(String cuit, Long usuarioId, Long movimientoId) {
+        movimientoProveedorRepository.delete(obtenerMovimientoDelProveedor(cuit, usuarioId, movimientoId));
+        recalcularSaldos(cuit, usuarioId);
     }
 
-    private MovimientoProveedor obtenerMovimientoDelProveedor(String cuit, Long movimientoId) {
+    private MovimientoProveedor obtenerMovimientoDelProveedor(String cuit, Long usuarioId, Long movimientoId) {
         MovimientoProveedor movimiento = movimientoProveedorRepository.findById(movimientoId).orElseThrow();
-        if (!cuit.equals(movimiento.getProveedorCuit())) {
+        if (!cuit.equals(movimiento.getProveedorCuit()) || !usuarioId.equals(movimiento.getUsuarioId())) {
             throw new IllegalArgumentException("El movimiento no pertenece al proveedor.");
         }
         return movimiento;
@@ -100,9 +102,9 @@ public class ProveedorService {
         validarMonto(monto);
     }
 
-    private void recalcularSaldos(String cuit) {
-        Proveedor proveedor = proveedorRepository.findById(cuit).orElseThrow();
-        var movimientos = movimientoProveedorRepository.findByProveedorCuitOrderByFechaAscIdAsc(cuit);
+    private void recalcularSaldos(String cuit, Long usuarioId) {
+        Proveedor proveedor = proveedorRepository.findByCuitAndUsuarioId(cuit, usuarioId).orElseThrow();
+        var movimientos = movimientoProveedorRepository.findByProveedorCuitAndUsuarioIdOrderByFechaAscIdAsc(cuit, usuarioId);
         BigDecimal saldoActual = proveedor.getSaldoActual() == null ? BigDecimal.ZERO : proveedor.getSaldoActual();
 
         for (MovimientoProveedor movimiento : movimientos) {

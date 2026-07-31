@@ -5,12 +5,19 @@ import com.sitra.sitra.model.MovimientoProveedor;
 import com.sitra.sitra.repository.MovimientoProveedorRepository;
 import com.sitra.sitra.repository.ProveedorRepository;
 import com.sitra.sitra.service.ProveedorService;
+import com.sitra.sitra.service.AuthService;
+import jakarta.servlet.http.HttpSession;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import java.math.BigDecimal;
+import java.time.DayOfWeek;
+import java.time.LocalDateTime;
+import java.time.temporal.TemporalAdjusters;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 
 /* ENDPOINTS
 *           /proveedores --> muestra lista de proveedores
@@ -31,16 +38,36 @@ public class ProveedorController {
     }
 
     @GetMapping
-    public String listarProveedores(Model model){
-        model.addAttribute("proveedores", proveedorRepository.findAllByOrderByActivoDescRazonSocialAsc());
-        model.addAttribute("saldoTotal", proveedorService.calcularSaldoTotalFormateado());
+    public String listarProveedores(Model model, HttpSession session){
+        Long usuarioId = usuarioId(session);
+        model.addAttribute("proveedores", proveedorRepository.findAllByUsuarioIdOrderByActivoDescRazonSocialAsc(usuarioId));
+        model.addAttribute("saldoTotal", proveedorService.calcularSaldoTotalFormateado(usuarioId));
+        LocalDateTime ahora = LocalDateTime.now();
+        LocalDateTime inicioSemana = ahora.toLocalDate().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).atStartOfDay();
+        LocalDateTime inicioMes = ahora.toLocalDate().withDayOfMonth(1).atStartOfDay();
+        model.addAttribute("pendienteSemana", formatearPendiente(movimientoProveedorRepository.findAllByUsuarioId(usuarioId).stream()
+                .filter(m -> !m.getFecha().isBefore(inicioSemana))
+                .map(m -> "factura-compra".equals(m.getTipo()) ? m.getMonto() : m.getMonto().negate())
+                .reduce(BigDecimal.ZERO, BigDecimal::add)));
+        model.addAttribute("pendienteMes", formatearPendiente(movimientoProveedorRepository.findAllByUsuarioId(usuarioId).stream()
+                .filter(m -> !m.getFecha().isBefore(inicioMes))
+                .map(m -> "factura-compra".equals(m.getTipo()) ? m.getMonto() : m.getMonto().negate())
+                .reduce(BigDecimal.ZERO, BigDecimal::add)));
         return "proveedores/listaProveedores";
     }
 
+    private String formatearPendiente(BigDecimal importe) {
+        DecimalFormatSymbols simbolos = new DecimalFormatSymbols();
+        simbolos.setGroupingSeparator('.');
+        simbolos.setDecimalSeparator(',');
+        return "$ " + new DecimalFormat("#,##0.00", simbolos).format(importe);
+    }
+
     @GetMapping("/detalle/{cuit}")
-    public String verDetalle(@PathVariable String cuit, Model model) {
-        model.addAttribute("proveedor", proveedorRepository.findById(cuit).orElseThrow());
-        model.addAttribute("movimientos", movimientoProveedorRepository.findByProveedorCuitOrderByFechaDescIdDesc(cuit));
+    public String verDetalle(@PathVariable String cuit, Model model, HttpSession session) {
+        Long usuarioId = usuarioId(session);
+        model.addAttribute("proveedor", proveedorRepository.findByCuitAndUsuarioId(cuit, usuarioId).orElseThrow());
+        model.addAttribute("movimientos", movimientoProveedorRepository.findByProveedorCuitAndUsuarioIdOrderByFechaDescIdDesc(cuit, usuarioId));
         return "proveedores/detalleProveedor";
     }
 
@@ -50,8 +77,9 @@ public class ProveedorController {
                                                             @RequestParam(name = "tipo") String tipo,
                                                             @RequestParam(name = "monto", required = false) BigDecimal monto,
                                                             @RequestParam(name = "tipoFactura", required = false) String tipoFactura,
-                                                            @RequestParam(name = "numeroFactura", required = false) String numeroFactura) {
-        MovimientoProveedor movimiento = proveedorService.registrarMovimiento(cuit, tipo, monto, tipoFactura, numeroFactura);
+                                                            @RequestParam(name = "numeroFactura", required = false) String numeroFactura,
+                                                            HttpSession session) {
+        MovimientoProveedor movimiento = proveedorService.registrarMovimiento(cuit, usuarioId(session), tipo, monto, tipoFactura, numeroFactura);
         return new MovimientoProveedorResponse(
                 movimiento.getId(),
                 movimiento.getTipo(),
@@ -72,14 +100,15 @@ public class ProveedorController {
     public void editarMovimiento(@PathVariable String cuit, @PathVariable Long movimientoId,
                                  @RequestParam String tipo, @RequestParam BigDecimal monto,
                                  @RequestParam(required = false) String tipoFactura,
-                                 @RequestParam(required = false) String numeroFactura) {
-        proveedorService.editarMovimiento(cuit, movimientoId, tipo, monto, tipoFactura, numeroFactura);
+                                 @RequestParam(required = false) String numeroFactura,
+                                 HttpSession session) {
+        proveedorService.editarMovimiento(cuit, usuarioId(session), movimientoId, tipo, monto, tipoFactura, numeroFactura);
     }
 
     @DeleteMapping("/detalle/{cuit}/movimientos/{movimientoId}")
     @ResponseBody
-    public void eliminarMovimiento(@PathVariable String cuit, @PathVariable Long movimientoId) {
-        proveedorService.eliminarMovimiento(cuit, movimientoId);
+    public void eliminarMovimiento(@PathVariable String cuit, @PathVariable Long movimientoId, HttpSession session) {
+        proveedorService.eliminarMovimiento(cuit, usuarioId(session), movimientoId);
     }
 
     public record MovimientoProveedorResponse(Long id, String tipoCodigo, BigDecimal montoValor, String fecha, String tipo, String tipoClase, String comprobante, String monto,
@@ -93,8 +122,8 @@ public class ProveedorController {
     }
 
     @GetMapping("/editar/{cuit}")
-    public String mostrarFormularioEditar(@PathVariable String cuit, Model model) {
-        Proveedor proveedor = proveedorRepository.findById(cuit).orElseThrow();
+    public String mostrarFormularioEditar(@PathVariable String cuit, Model model, HttpSession session) {
+        Proveedor proveedor = proveedorRepository.findByCuitAndUsuarioId(cuit, usuarioId(session)).orElseThrow();
         model.addAttribute("proveedor", proveedor);
         return "proveedores/formularioProveedor";
     }
@@ -102,11 +131,14 @@ public class ProveedorController {
     @PostMapping("/guardar")
     @Transactional
     public String guardarProveedor(@ModelAttribute("proveedor") Proveedor proveedor,
-                                   @RequestParam(required = false) String cuitOriginal) {
+                                   @RequestParam(required = false) String cuitOriginal,
+                                   HttpSession session) {
+        Long usuarioId = usuarioId(session);
         if (cuitOriginal != null && !cuitOriginal.isBlank()) {
-            Proveedor proveedorActual = proveedorRepository.findById(cuitOriginal).orElseThrow();
+            Proveedor proveedorActual = proveedorRepository.findByCuitAndUsuarioId(cuitOriginal, usuarioId).orElseThrow();
             proveedor.setActivo(proveedorActual.isActivo());
             proveedor.setSaldoActual(proveedorActual.getSaldoActual());
+            proveedor.setUsuarioId(usuarioId);
 
             // El CUIT es la clave primaria: se actualiza la entidad existente para
             // evitar que una edición termine insertando un proveedor nuevo.
@@ -127,6 +159,7 @@ public class ProveedorController {
             }
         } else {
             proveedor.setActivo(true);
+            proveedor.setUsuarioId(usuarioId);
             if (proveedor.getSaldoActual() == null) {
                 proveedor.setSaldoActual(BigDecimal.ZERO);
             }
@@ -136,9 +169,10 @@ public class ProveedorController {
     }
 
     @PostMapping("/eliminar/{cuit}")
-    public String eliminarProveedor(@PathVariable String cuit) {
-        proveedorRepository.findById(cuit).ifPresent(proveedor -> {
-            if (movimientoProveedorRepository.existsByProveedorCuit(cuit)) {
+    public String eliminarProveedor(@PathVariable String cuit, HttpSession session) {
+        Long usuarioId = usuarioId(session);
+        proveedorRepository.findByCuitAndUsuarioId(cuit, usuarioId).ifPresent(proveedor -> {
+            if (movimientoProveedorRepository.existsByProveedorCuitAndUsuarioId(cuit, usuarioId)) {
                 proveedor.setActivo(false);
                 proveedorRepository.save(proveedor);
             } else {
@@ -150,12 +184,16 @@ public class ProveedorController {
     }
     // Reactivación de un proveedor dado de baja lógica
     @PostMapping("/reactivar/{cuit}")
-    public String reactivarProveedor(@PathVariable String cuit) {
-        proveedorRepository.findById(cuit).ifPresent(proveedor -> {
+    public String reactivarProveedor(@PathVariable String cuit, HttpSession session) {
+        proveedorRepository.findByCuitAndUsuarioId(cuit, usuarioId(session)).ifPresent(proveedor -> {
             proveedor.setActivo(true);
             proveedorRepository.save(proveedor);
         });
 
         return "redirect:/proveedores";
+    }
+
+    private Long usuarioId(HttpSession session) {
+        return ((AuthService.UsuarioAutenticado) session.getAttribute("usuario")).id();
     }
 }

@@ -107,10 +107,24 @@
                     </dl>
                 </section>
                 <section class="detalle-seccion">
-                    <div class="detalle-seccion__titulo">Viajes</div>
-                        <a th:href="@{/choferes/{id}/viajes(id=${chofer.id})}" class="btn btn--primary">
+                    <h3 class="detalle-seccion__titulo">Viajes</h3>
+                    <div class="viajes-resumen" aria-label="Resumen de viajes del chofer">
+                        <div class="viajes-resumen__item">
+                            <span class="viajes-resumen__label">Este mes</span>
+                            <strong class="viajes-resumen__valor" th:text="${viajesDelMes}">0</strong>
+                            <span class="viajes-resumen__texto">viajes</span>
+                        </div>
+                        <div class="viajes-resumen__item">
+                            <span class="viajes-resumen__label">Total</span>
+                            <strong class="viajes-resumen__valor" th:text="${viajesTotales}">0</strong>
+                            <span class="viajes-resumen__texto">viajes</span>
+                        </div>
+                    </div>
+                    <div class="detalle-seccion__acciones">
+                        <a th:href="@{/viajes(choferId=${chofer.id})}" class="btn btn--primary">
                             Ver viajes asignados
                         </a>
+                    </div>
                 </section>
 
             </div>

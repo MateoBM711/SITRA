@@ -14,9 +14,6 @@
 <!-- Área principal -->
 <div class="sitra-main">
 
-    <!-- Header compartido -->
-    <header th:replace="~{fragments/layout :: header('Camiones')}"></header>
-
     <!-- ── Contenido de la página ── -->
     <main class="sitra-content" id="main-content">
 
@@ -150,8 +147,8 @@
                                 <td th:text="${doc.fechaVencimiento != null ? #temporals.format(doc.fechaVencimiento, 'dd/MM/yyyy') : '-'}">-</td>
                                 <td>
                                     <span class="badge"
-                                          th:classappend="${doc.activo} ? 'badge--active' : 'badge--inactive'"
-                                          th:text="${doc.activo} ? 'Vigente' : 'Vencido'">Vigente</span>
+                                          th:classappend="${!doc.activo} ? 'badge--inactive' : (${doc.vencido} ? 'badge--danger' : (${doc.proximoAVencer} ? 'badge--warning' : 'badge--success'))"
+                                          th:text="${!doc.activo} ? 'Reemplazado' : (${doc.vencido} ? 'Vencido' : (${doc.proximoAVencer} ? 'Próximo a vencer' : 'Vigente'))">Vigente</span>
                                 </td>
                             </tr>
                             </tbody>

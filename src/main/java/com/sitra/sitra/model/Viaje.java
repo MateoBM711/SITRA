@@ -2,6 +2,7 @@ package com.sitra.sitra.model;
 
 
 import jakarta.persistence.*;
+import org.springframework.format.annotation.DateTimeFormat;
 
 import java.time.LocalDate;
 
@@ -27,14 +28,19 @@ public class Viaje {
     @JoinColumn(name = "cliente_id")
     private Cliente cliente;
 
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate fecha;
     private String origen;
     private String destino;
     private Double kilometros;
+    private Double litrosCombustible;
     private Double precioCombustible;
     // Se conserva el nombre de columna anterior para no perder los valores ya almacenados.
     @Column(name = "monto_cobrado")
     private Double ingresoBruto;
+
+    @Column(name = "porcentaje_pago_chofer")
+    private Double porcentajePagoChofer = 15.0;
 
     @Column(nullable = false)
     private boolean activo = true;
@@ -115,6 +121,41 @@ public class Viaje {
 
     public void setKilometros(Double kilometros) {
         this.kilometros = kilometros;
+    }
+
+    public Double getLitrosCombustible() {
+        return litrosCombustible;
+    }
+
+    public void setLitrosCombustible(Double litrosCombustible) {
+        this.litrosCombustible = litrosCombustible;
+    }
+
+    /**
+     * Consumo expresado en litros cada 100 km: litros / (kilómetros / 100).
+     */
+    @Transient
+    public Double getConsumoCombustible() {
+        if (litrosCombustible == null || kilometros == null || kilometros <= 0) {
+            return null;
+        }
+        return litrosCombustible / (kilometros / 100.0);
+    }
+
+    /**
+     * Importe a pagar al chofer según el porcentaje seleccionado del ingreso bruto.
+     */
+    @Transient
+    public Double getGastoChofer() {
+        return ingresoBruto == null ? null : ingresoBruto * (getPorcentajePagoChofer() / 100.0);
+    }
+
+    public Double getPorcentajePagoChofer() {
+        return porcentajePagoChofer == null ? 15.0 : porcentajePagoChofer;
+    }
+
+    public void setPorcentajePagoChofer(Double porcentajePagoChofer) {
+        this.porcentajePagoChofer = porcentajePagoChofer;
     }
 
     public Double getPrecioCombustible() {

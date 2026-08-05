@@ -159,6 +159,21 @@
     color: var(--color-outline);
 }
 
+.badge--success {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.badge--warning {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.badge--danger {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
 /* ── Grilla de secciones del detalle ─────────────────────────── */
 .detalle-grid {
     display: grid;

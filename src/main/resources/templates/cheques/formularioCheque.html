@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+
+<!--
+  SITRA – Truck Management System
+  Módulo : Cheques
+  Vista  : Formulario (Alta / Edición)
+  Ruta   : src/main/resources/templates/cheques/formularioCheque.html
+  Objeto : Cheque cheque  (model attribute)
+  Endpoints:
+    GET  /cheques/nuevo          → alta   (cheque vacío)
+    GET  /cheques/editar/{id}    → edición (cheque cargado)
+    POST /cheques/guardar        → procesa y redirige a /cheques
+-->
+
+<head th:replace="~{fragments/layout :: head(${cheque.id != null ? 'Editar Cheque' : 'Nuevo Cheque'})}"></head>
+
+<body class="sitra-layout">
+
+<nav th:replace="~{fragments/layout :: sidebar}"></nav>
+
+<div class="sitra-main">
+
+    <main class="sitra-content form-content" id="main-content">
+
+        <!-- Título de sección -->
+        <h1 th:text="${cheque.id != null ? 'Editar Cheque' : 'Nuevo Cheque'}">
+            Cheque
+        </h1>
+
+        <!-- ── Formulario principal ── -->
+        <form th:action="@{/cheques/guardar}"
+              th:object="${cheque}"
+              method="post"
+              class="cheque-form"
+              novalidate>
+
+            <!-- CSRF token (Spring Security) -->
+            <th:block th:if="${_csrf != null}">
+                <input type="hidden"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}" />
+            </th:block>
+
+            <!-- ID oculto (para edición) -->
+            <input type="hidden" th:field="*{id}">
+
+            <!-- ── Sección: Datos del cheque ── -->
+            <fieldset class="form-section">
+                <div class="form-section__title">Datos del cheque</div>
+
+                <div class="form-grid form-grid--2">
+
+                    <!-- Número -->
+                    <div class="form-group">
+                        <label for="numero" class="form-label">
+                            Número <span class="form-required">*</span>
+                        </label>
+                        <input id="numero"
+                               type="text"
+                               th:field="*{numero}"
+                               class="form-input"
+                               placeholder="00012345"
+                               required
+                               maxlength="8"
+                               inputmode="numeric"
+                               pattern="[0-9]{1,8}"
+                               title="Ingrese un número de cheque de hasta 8 dígitos." />
+                    </div>
+
+                    <!-- Tipo de cheque -->
+                    <div class="form-group">
+                        <label for="tipoCheque" class="form-label">
+                            Tipo de Cheque <span class="form-required">*</span>
+                        </label>
+                        <select id="tipoCheque" th:field="*{tipoCheque}" class="form-input" required>
+                            <option value="">Seleccione una opción</option>
+                            <option th:each="tipo : ${T(com.sitra.sitra.model.TipoCheque).values()}"
+                                    th:value="${tipo.name()}"
+                                    th:text="${tipo}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <!-- Banco -->
+                    <div class="form-group">
+                        <label for="banco" class="form-label">
+                            Banco <span class="form-required">*</span>
+                        </label>
+                        <input id="banco"
+                               type="text"
+                               th:field="*{banco}"
+                               class="form-input"
+                               placeholder="Banco Nación"
+                               required
+                               maxlength="100" />
+                    </div>
+
+                    <!-- Importe -->
+                    <div class="form-group">
+                        <label for="importe" class="form-label">
+                            Importe <span class="form-required">*</span>
+                        </label>
+                        <input id="importe"
+                               type="text"
+                               inputmode="decimal"
+                               th:field="*{importe}"
+                               class="form-input"
+                               placeholder="$ 0,00"
+                               required />
+                    </div>
+
+                </div>
+            </fieldset>
+
+            <!-- ── Sección: Fechas e importe ── -->
+            <fieldset class="form-section">
+                <div class="form-grid form-grid--2">
+
+                    <!-- Fecha de emisión -->
+                    <div class="form-group">
+                        <label for="fechaEmision" class="form-label">
+                            Fecha de Emisión <span class="form-required">*</span>
+                        </label>
+                        <input id="fechaEmision"
+                               type="date"
+                               th:field="*{fechaEmision}"
+                               class="form-input"
+                               required />
+                    </div>
+
+                    <!-- Fecha de vencimiento -->
+                    <div class="form-group">
+                        <label for="fechaVencimiento" class="form-label">
+                            Fecha de Vencimiento <span class="form-required">*</span>
+                        </label>
+                        <input id="fechaVencimiento"
+                               type="date"
+                               th:field="*{fechaVencimiento}"
+                               class="form-input"
+                               required />
+                    </div>
+
+                    <!-- Estado -->
+                    <div class="form-group">
+                        <label for="estado" class="form-label">
+                            Estado <span class="form-required">*</span>
+                        </label>
+                        <select id="estado" th:field="*{estado}" class="form-input" required>
+                            <option value="">Seleccione una opción</option>
+                            <option th:each="tipoEstado : ${T(com.sitra.sitra.model.TipoEstado).values()}"
+                                    th:value="${tipoEstado.name()}"
+                                    th:text="${tipoEstado}">
+                            </option>
+                        </select>
+                    </div>
+
+
+                </div>
+            </fieldset>
+
+            <!-- ── Sección: Personas involucradas ── -->
+            <fieldset class="form-section">
+                <div class="form-grid form-grid--2">
+
+                    <!-- Librador -->
+                    <div class="form-group">
+                        <label for="librador" class="form-label">Librador</label>
+                        <input id="librador"
+                               type="text"
+                               th:field="*{librador}"
+                               class="form-input"
+                               placeholder="Nombre del librador"
+                               maxlength="100" />
+                    </div>
+
+                    <!-- Beneficiario -->
+                    <div class="form-group">
+                        <label for="beneficiario" class="form-label">Beneficiario</label>
+                        <input id="beneficiario"
+                               type="text"
+                               th:field="*{beneficiario}"
+                               class="form-input"
+                               placeholder="Nombre del beneficiario"
+                               maxlength="100" />
+                    </div>
+
+                </div>
+            </fieldset>
+
+            <!-- ── Acciones ── -->
+            <div class="form-actions">
+                <a th:href="@{/cheques}" class="btn btn-volver">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15"
+                         viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                         aria-hidden="true">
+                        <polyline points="15 18 9 12 15 6"/>
+                    </svg>
+                    Volver
+                </a>
+                <button type="submit" class="btn btn-guardar">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15"
+                         viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                         aria-hidden="true">
+                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                        <polyline points="17 21 17 13 7 13 7 21"/>
+                        <polyline points="7 3 7 8 15 8"/>
+                    </svg>
+                    Guardar
+                </button>
+            </div>
+
+        </form>
+
+    </main>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+<script>
+    (() => {
+        const importe = document.getElementById('importe');
+        const numero = document.getElementById('numero');
+        const soloDigitos = (valor) => valor.replace(/\D/g, '');
+
+        const formatearNumeroCheque = (valor) => {
+            const numeroNormalizado = valor.trim();
+            return /^\d{1,8}$/.test(numeroNormalizado)
+                ? numeroNormalizado.padStart(8, '0')
+                : numeroNormalizado;
+        };
+
+        const formatearImporte = (valor) => {
+            const monto = Math.abs(Number(valor));
+            return Number.isFinite(monto)
+                ? `$ ${monto.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+                : '';
+        };
+
+        const parsearImporte = (valor) => {
+            const normalizado = valor.replace(/[^\d,-]/g, '').replace(/\./g, '').replace(',', '.');
+            return Number.parseFloat(normalizado);
+        };
+
+        // Thymeleaf entrega el valor inicial con el formato decimal del modelo.
+        const importeInicial = Number.parseFloat(importe.value);
+        importe.value = Number.isFinite(importeInicial) ? formatearImporte(importeInicial) : '';
+
+        importe.addEventListener('input', () => {
+            // Cada dígito representa centavos, igual que los importes del resto de la aplicación.
+            const centavos = soloDigitos(importe.value);
+            importe.value = centavos ? formatearImporte(Number(centavos) / 100) : '';
+        });
+
+        numero.addEventListener('blur', () => {
+            numero.value = formatearNumeroCheque(numero.value);
+        });
+
+        importe.form.addEventListener('submit', () => {
+            numero.value = formatearNumeroCheque(numero.value);
+            const monto = parsearImporte(importe.value);
+            if (Number.isFinite(monto)) importe.value = monto.toFixed(2);
+        });
+    })();
+</script>
+
+</body>
+</html>

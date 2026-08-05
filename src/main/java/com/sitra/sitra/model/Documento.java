@@ -104,4 +104,20 @@ public class Documento {
     public void setActivo(boolean activo) {
         this.activo = activo;
     }
+
+    public boolean isVencido() {
+        return activo
+                && fechaVencimiento != null
+                && fechaVencimiento.isBefore(LocalDate.now());
+    }
+
+    public boolean isProximoAVencer() {
+        if (!activo || fechaVencimiento == null || tipo == null) {
+            return false;
+        }
+
+        LocalDate hoy = LocalDate.now();
+        return !fechaVencimiento.isBefore(hoy)
+                && !fechaVencimiento.isAfter(hoy.plusDays(tipo.getDiasAlertaProximoVencimiento()));
+    }
 }

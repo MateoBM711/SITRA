@@ -97,6 +97,9 @@ public class ViajeController {
         if (viaje.getId() != null && viaje.getId() > 0) {
             Viaje viajeActual = viajeRepository.findByIdAndUsuarioId(viaje.getId(), usuarioId).orElseThrow();
             viaje.setActivo(viajeActual.isActivo());
+            if (viaje.getFecha() == null) {
+                viaje.setFecha(viajeActual.getFecha());
+            }
         } else {
             viaje.setActivo(true);
         }

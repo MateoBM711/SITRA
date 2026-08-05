@@ -7,7 +7,6 @@
 <nav th:replace="~{fragments/layout :: sidebar}"></nav>
 
 <div class="sitra-main sitra-main--collapsed">
-    <header th:replace="~{fragments/layout :: header('Clientes')}"></header>
     <main class="sitra-content form-content" id="main-content">
         <h1 th:text="${cliente.id != null && cliente.id > 0 ? 'Editar cliente' : 'Agregar cliente'}">Cliente</h1>
 

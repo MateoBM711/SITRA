@@ -121,7 +121,6 @@ body {
     border-bottom: 1px solid rgba(255,255,255,.12);
     display: flex;
     align-items: center;
-    gap: var(--space-sm);
     flex-shrink: 0;
 }
 
@@ -143,6 +142,22 @@ body {
     font-weight: 800;
     letter-spacing: -.5px;
     color: #ffffff;
+    line-height: 1;
+}
+
+.sidebar__logo-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.sidebar__tagline {
+    color: rgba(255,255,255,.68);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    line-height: 1.2;
+    text-transform: uppercase;
 }
 
 /* Navegacion */
@@ -337,7 +352,19 @@ body {
 
 .header__title-block {
     display: flex;
-    flex-direction: column;
+    align-items: center;
+    gap: var(--space-xs);
+    color: var(--color-primary-container);
+}
+
+.header__logo-icon {
+    flex-shrink: 0;
+}
+
+.header__title-separator {
+    color: var(--color-outline);
+    font-size: var(--font-size-lg);
+    font-weight: 400;
 }
 
 .header__page-title {

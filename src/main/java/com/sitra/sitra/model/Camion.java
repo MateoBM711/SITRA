@@ -2,7 +2,6 @@ package com.sitra.sitra.model;
 
 import jakarta.persistence.*;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -83,22 +82,14 @@ public class Camion {
     }
 
     public long getCantidadDocumentosVencidos() {
-        LocalDate hoy = LocalDate.now();
         return documentos.stream()
-                .filter(Documento::isActivo)
-                .filter(documento -> documento.getFechaVencimiento() != null)
-                .filter(documento -> documento.getFechaVencimiento().isBefore(hoy))
+                .filter(Documento::isVencido)
                 .count();
     }
 
     public long getCantidadDocumentosProximosAVencer() {
-        LocalDate hoy = LocalDate.now();
-        LocalDate limite = hoy.plusMonths(1);
         return documentos.stream()
-                .filter(Documento::isActivo)
-                .filter(documento -> documento.getFechaVencimiento() != null)
-                .filter(documento -> !documento.getFechaVencimiento().isBefore(hoy))
-                .filter(documento -> !documento.getFechaVencimiento().isAfter(limite))
+                .filter(Documento::isProximoAVencer)
                 .count();
     }
 

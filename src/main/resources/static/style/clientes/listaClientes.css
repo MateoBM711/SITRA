@@ -437,9 +437,9 @@
     color: var(--color-error);
 }
 .action-btn--view:hover {
-    background-color: var(--color-surface-container-high);
-    border-color: var(--color-tertiary);
-    color: var(--color-tertiary);
+    background-color: #ccfbf1;
+    border-color: #0f766e;
+    color: #0f766e;
 }
 
 /* ── Estado vacío ────────────────────────────────────────────── */

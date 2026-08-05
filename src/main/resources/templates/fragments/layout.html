@@ -50,6 +50,10 @@
           th:if="${pageTitle == 'Viajes'}" />
     <link rel="stylesheet" href="/style/viajes/formularioViaje.css" th:href="@{/style/viajes/formularioViaje.css}"
           th:if="${pageTitle == 'Nuevo Viaje' or pageTitle == 'Editar Viaje'}" />
+    <link rel="stylesheet" href="/style/cheques/listaCheques.css" th:href="@{/style/cheques/listaCheques.css}"
+          th:if="${pageTitle == 'Cheques'}" />
+    <link rel="stylesheet" href="/style/cheques/formularioCheque.css" th:href="@{/style/cheques/formularioCheque.css}"
+          th:if="${pageTitle == 'Nuevo Cheque' or pageTitle == 'Editar Cheque'}" />
     <!-- Design tokens del sistema como CSS custom properties -->
 </head>
 
@@ -74,7 +78,10 @@
                     <circle cx="5.5" cy="18.5" r="2.5"/>
                     <circle cx="18.5" cy="18.5" r="2.5"/>
                 </svg>
-                <span class="sidebar__logo-text">SITRA</span>
+                <span class="sidebar__logo-copy">
+                    <span class="sidebar__logo-text">SITRA</span>
+                    <span class="sidebar__tagline">Sistema Integrado de Transporte</span>
+                </span>
             </a>
         </div>
 
@@ -274,43 +281,6 @@
     <div id="sidebarOverlay" class="sidebar-overlay" aria-hidden="true"></div>
 
 </th:block>
-
-
-<!-- ════════════════════════════════════════════════════════════════
-     FRAGMENT: header
-     Parametro: pageTitle (String) — titulo visible en la barra superior
-     ════════════════════════════════════════════════════════════════ -->
-<header th:fragment="header(pageTitle)" class="sitra-header" role="banner">
-
-    <!-- Titulo de la seccion -->
-    <div class="header__title-block">
-        <h1 class="header__page-title" th:text="${pageTitle}">Página</h1>
-    </div>
-
-    <!-- Controles del lado derecho -->
-    <div class="header__actions">
-
-        <!-- Notificaciones -->
-        <button class="header__icon-btn" type="button" aria-label="Notificaciones">
-            <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17"
-                 viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                 aria-hidden="true">
-                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-                <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-            </svg>
-        </button>
-
-        <!-- Avatar de usuario -->
-        <button class="header__avatar-btn" type="button"
-                aria-label="Menú de perfil" aria-haspopup="true">
-                <span class="header__avatar-initials"
-                      th:text="${session.usuario == null or session.usuario.nombre == null or #strings.isEmpty(#strings.trim(session.usuario.nombre)) ? 'U' : #strings.substring(#strings.trim(session.usuario.nombre), 0, 1)}">U</span>
-        </button>
-
-    </div>
-
-</header>
 
 
 <!-- ════════════════════════════════════════════════════════════════

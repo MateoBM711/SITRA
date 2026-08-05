@@ -293,9 +293,9 @@
 }
 
 .action-btn--view:hover {
-    background-color: var(--color-surface-container);
-    border-color: var(--color-outline-variant);
-    color: var(--color-on-surface);
+    background-color: #ccfbf1;
+    border-color: #0f766e;
+    color: #0f766e;
 }
 
 .action-btn--edit:hover {

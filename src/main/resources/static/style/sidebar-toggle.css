@@ -37,6 +37,7 @@
 }
 
 .sitra-sidebar--collapsed .sidebar__logo-text,
+.sitra-sidebar--collapsed .sidebar__tagline,
 .sitra-sidebar--collapsed .sidebar__section-label,
 .sitra-sidebar--collapsed .sidebar__user-info,
 .sitra-sidebar--collapsed .sidebar__link span:not(.sidebar__link-icon) {
@@ -91,6 +92,7 @@
     }
 
     .sitra-sidebar--collapsed .sidebar__logo-text,
+    .sitra-sidebar--collapsed .sidebar__tagline,
     .sitra-sidebar--collapsed .sidebar__section-label,
     .sitra-sidebar--collapsed .sidebar__user-info,
     .sitra-sidebar--collapsed .sidebar__link span:not(.sidebar__link-icon) {

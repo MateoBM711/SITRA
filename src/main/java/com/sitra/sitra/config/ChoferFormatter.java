@@ -1,6 +1,6 @@
 package com.sitra.sitra.config;
 
-import com.sitra.sitra.model.Chofer;
+import com.sitra.sitra.choferes.Chofer;
 import org.springframework.format.Formatter;
 import org.springframework.stereotype.Component;
 

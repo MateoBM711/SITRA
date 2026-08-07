@@ -59,13 +59,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function updateAmountField() {
         const isTotalPayment = selectedType() === 'cobro-total';
-        const isInvoice = selectedType() === 'factura-venta';
         amountInput.disabled = isTotalPayment && editingMovementId === null;
         amountInput.required = !isTotalPayment || editingMovementId !== null;
         if (isTotalPayment && editingMovementId === null) amountInput.value = formatCurrency(Math.abs(currentBalance));
-        invoiceData.classList.toggle('hidden', !isInvoice);
-        invoiceData.setAttribute('aria-hidden', String(!isInvoice));
-        if (isInvoice && !invoiceNumber.value) invoiceNumber.value = invoicePrefix();
+        invoiceData.classList.remove('hidden');
+        invoiceData.setAttribute('aria-hidden', 'false');
         amountHelp.textContent = isTotalPayment
             ? `Se cancelará la deuda actual de ${formatCurrency(currentBalance)}.`
             : selectedType() === 'factura-venta'

@@ -50,8 +50,8 @@
 }
 
 .saldo-valor {
-    font-size: 28px;
-    font-weight: 800;
+    font-size: var(--balance-amount-size);
+    font-weight: var(--balance-amount-weight);
     color: #1e3a8a;            /* Color del monto */
 }
 
@@ -60,7 +60,7 @@
 .pendiente-carousel__track { display:flex; transition:transform .3s ease; }
 .pendiente-carousel__slide { flex:0 0 100%; padding:15px 8px 10px; text-align:center; }
 .pendiente-carousel__slide span { display:block; color:#4338ca; font-size:var(--font-size-sm); font-weight:600; }
-.pendiente-carousel__slide strong { display:block; color:#1e3a8a; font-size:26px; margin-top:6px; }
+.pendiente-carousel__slide strong { display:block; color:#1e3a8a; font-size:var(--balance-amount-size); font-weight:var(--balance-amount-weight); margin-top:6px; }
 .pendiente-carousel__control { border:0; background:transparent; color:#4338ca; cursor:pointer; font-size:28px; line-height:1; padding:8px; }
 .pendiente-carousel__dots { display:flex; justify-content:center; gap:5px; padding-bottom:8px; }
 .pendiente-carousel__dots button { width:6px; height:6px; border:0; border-radius:50%; padding:0; background:#a5b4fc; cursor:pointer; }
@@ -193,10 +193,11 @@
 
 .modal-movimiento-lista__dialog {
     width: min(100%, 560px);
+    max-height: 600px;
     border-radius: var(--radius-md);
     background: var(--color-surface);
     box-shadow: 0 24px 60px rgba(15, 23, 42, .28);
-    overflow: hidden;
+    overflow-y: auto;
 }
 
 .modal-movimiento-lista__header {
@@ -244,11 +245,19 @@
     border: 0;
 }
 
+#datos-pago-lista {
+    margin-top: var(--space-md);
+}
+
 .modal-movimiento-lista__form legend,
 .modal-movimiento-lista__field > span {
     color: var(--color-on-surface);
     font-size: var(--font-size-sm);
     font-weight: 800;
+}
+
+.modal-movimiento-lista__form legend {
+    margin-bottom: var(--space-sm);
 }
 
 .modal-movimiento-lista__field {
@@ -270,8 +279,9 @@
 #numero-factura-lista { width: min(100%, 180px); }
 
 .modal-movimiento-lista__types {
-    display: flex;
-    justify-content: space-around;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: center;
     gap: var(--space-sm);
     color: var(--color-on-surface-variant);
     font-size: var(--font-size-sm);

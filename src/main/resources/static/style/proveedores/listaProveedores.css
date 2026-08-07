@@ -333,3 +333,17 @@
     white-space: nowrap;
     border: 0;
 }
+/* Los campos auxiliares de pago se muestran únicamente para su forma elegida. */
+.modal-movimiento-lista__field[hidden] {
+    display: none;
+}
+
+.modal-movimiento-lista__debt {
+    margin: -8px 0 0;
+    color: var(--color-on-surface-variant);
+    font-size: var(--font-size-sm);
+}
+
+.modal-movimiento-lista__debt strong {
+    color: var(--color-on-surface);
+}

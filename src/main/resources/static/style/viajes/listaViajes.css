@@ -69,8 +69,8 @@
 
 .cobrado-carousel__amount {
     display: block;
-    font-size: 26px;
-    font-weight: 800;
+    font-size: var(--balance-amount-size);
+    font-weight: var(--balance-amount-weight);
     color: #1e3a8a;
     margin-top: 6px;
 }

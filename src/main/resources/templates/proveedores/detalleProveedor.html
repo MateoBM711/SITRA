@@ -84,7 +84,7 @@
                     <dl class="detalle-lista">
                         <div class="detalle-item">
                             <dt>Teléfono</dt>
-                            <dd th:text="${proveedor.telefono ?: '-'}">-</dd>
+                            <dd th:text="${proveedor.telefonoFormateado}">-</dd>
                         </div>
                         <div class="detalle-item">
                             <dt>Email</dt>
@@ -171,7 +171,7 @@
                         </thead>
                         <tbody id="historial-movimientos-body">
                         <tr th:each="movimiento : ${movimientos}"
-                            th:attr="data-movimiento-id=${movimiento.id},data-tipo=${movimiento.tipo},data-monto=${movimiento.monto},data-comprobante=${movimiento.comprobante}">
+                            th:attr="data-movimiento-id=${movimiento.id},data-tipo=${movimiento.tipo},data-monto=${movimiento.monto},data-comprobante=${movimiento.comprobante},data-forma-pago=${movimiento.formaPago},data-banco-pago=${movimiento.bancoPago},data-cheque-id=${movimiento.chequeId}">
                             <td th:text="${movimiento.fechaFormateada}">12/07/2026</td>
                             <td><span class="movimiento-tipo"
                                       th:classappend="${movimiento.tipoClase}"
@@ -237,7 +237,7 @@
                 </small>
             </label>
 
-            <div id="datos-factura-proveedor" class="modal-factura hidden" aria-hidden="true">
+            <div id="datos-factura-proveedor" class="modal-factura" aria-hidden="false">
                 <label class="modal-campo" for="tipo-factura-proveedor">
                     <span>Tipo de factura</span>
                     <select id="tipo-factura-proveedor" name="tipoFactura">
@@ -251,6 +251,27 @@
                     <input id="numero-factura-proveedor" name="numeroFactura" type="text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="00002-00000000">
                 </label>
             </div>
+
+            <fieldset id="datos-pago-proveedor">
+                <legend>Forma de pago</legend>
+                <div class="form-tipo-movimiento">
+                    <label class="modal-radio"><input type="radio" name="formaPagoProveedor" value="efectivo" checked> Efectivo</label>
+                    <label class="modal-radio"><input type="radio" name="formaPagoProveedor" value="transferencia"> Transferencia</label>
+                    <label class="modal-radio"><input type="radio" name="formaPagoProveedor" value="cheque"> Cheque</label>
+                </div>
+                <label id="banco-pago-proveedor-contenedor" class="modal-campo" for="banco-pago-proveedor" hidden>
+                    <span>Banco</span>
+                    <input id="banco-pago-proveedor" type="text" autocomplete="off" placeholder="Banco Nación">
+                </label>
+                <label id="cheque-pago-proveedor-contenedor" class="modal-campo" for="cheque-pago-proveedor" hidden>
+                    <span>Cheque</span>
+                    <select id="cheque-pago-proveedor">
+                        <option value="">Seleccioná un cheque</option>
+                        <option th:each="cheque : ${chequesDisponibles}" th:value="${cheque.id}"
+                                th:text="${cheque.numero + ' — ' + cheque.banco + ' — $ ' + #numbers.formatDecimal(cheque.importe, 1, 'POINT', 2, 'COMMA')}">00000001 — Banco — $ 0,00</option>
+                    </select>
+                </label>
+            </fieldset>
 
             <div class="modal-form__acciones">
                 <button id="cancelar-modal-proveedor" type="button" class="btn btn--outline">Cancelar</button>
@@ -281,6 +302,12 @@
         const datosFactura = document.getElementById('datos-factura-proveedor');
         const tipoFactura = document.getElementById('tipo-factura-proveedor');
         const numeroFactura = document.getElementById('numero-factura-proveedor');
+        const datosPago = document.getElementById('datos-pago-proveedor');
+        const radiosFormaPago = document.querySelectorAll('input[name="formaPagoProveedor"]');
+        const bancoPagoContenedor = document.getElementById('banco-pago-proveedor-contenedor');
+        const bancoPago = document.getElementById('banco-pago-proveedor');
+        const chequePagoContenedor = document.getElementById('cheque-pago-proveedor-contenedor');
+        const chequePago = document.getElementById('cheque-pago-proveedor');
         const tituloModal = document.getElementById('modal-titulo-prov');
         const botonGuardar = form.querySelector('button[type="submit"]');
         const modalBorrado = document.getElementById('modalConfirmarBorrado');
@@ -295,6 +322,10 @@
 
         function tipoSeleccionado() {
             return document.querySelector('input[name="tipoMovimientoProveedor"]:checked').value;
+        }
+
+        function formaPagoSeleccionada() {
+            return document.querySelector('input[name="formaPagoProveedor"]:checked').value;
         }
 
         function formatearNumeroFactura(valor) {
@@ -338,6 +369,9 @@
             inputMonto.value = '';
             tipoFactura.value = 'A';
             numeroFactura.value = '';
+            document.querySelector('input[name="formaPagoProveedor"][value="efectivo"]').checked = true;
+            bancoPago.value = '';
+            chequePago.value = '';
             montoError.hidden = true;
             actualizarEstadoInputMonto();
             overlay.classList.remove('hidden');
@@ -359,9 +393,24 @@
                 inputMonto.disabled = false;
                 inputMonto.required = true;
             }
-            const esFactura = tipoSeleccionado() === 'factura-compra';
-            datosFactura.classList.toggle('hidden', !esFactura);
-            datosFactura.setAttribute('aria-hidden', String(!esFactura));
+            datosFactura.classList.remove('hidden');
+            datosFactura.setAttribute('aria-hidden', 'false');
+            datosPago.hidden = tipoSeleccionado() === 'factura-compra';
+            actualizarCamposFormaPago();
+        }
+
+        function actualizarCamposFormaPago() {
+            const esPago = !datosPago.hidden;
+            const formaPago = formaPagoSeleccionada();
+            const mostrarBanco = esPago && formaPago === 'transferencia';
+            const mostrarCheque = esPago && formaPago === 'cheque';
+
+            bancoPagoContenedor.hidden = !mostrarBanco;
+            bancoPago.disabled = !mostrarBanco;
+            bancoPago.required = mostrarBanco;
+            chequePagoContenedor.hidden = !mostrarCheque;
+            chequePago.disabled = !mostrarCheque;
+            chequePago.required = mostrarCheque;
         }
 
         function agregarFilaHistorial(movimiento) {
@@ -372,6 +421,9 @@
             fila.dataset.tipo = movimiento.tipoCodigo;
             fila.dataset.monto = movimiento.montoValor;
             fila.dataset.comprobante = movimiento.comprobante;
+            fila.dataset.formaPago = movimiento.formaPago || '';
+            fila.dataset.bancoPago = movimiento.bancoPago || '';
+            fila.dataset.chequeId = movimiento.chequeId || '';
             fila.innerHTML = `
                 <td>${movimiento.fecha}</td>
                 <td><span class="movimiento-tipo ${movimiento.tipoClase}">${movimiento.tipo}</span></td>
@@ -392,6 +444,7 @@
         });
 
         radiosTipo.forEach((radio) => radio.addEventListener('change', actualizarEstadoInputMonto));
+        radiosFormaPago.forEach((radio) => radio.addEventListener('change', actualizarCamposFormaPago));
 
         tbody.addEventListener('click', (e) => {
             const accion = e.target.closest('.movimiento-accion');
@@ -406,6 +459,14 @@
                 const factura = fila.dataset.comprobante.match(/^([ABC])-(.+)$/);
                 tipoFactura.value = factura ? factura[1] : 'A';
                 numeroFactura.value = factura ? formatearNumeroFactura(factura[2]) : '';
+                const formaPago = fila.dataset.formaPago || 'efectivo';
+                document.querySelector(`input[name="formaPagoProveedor"][value="${formaPago}"]`).checked = true;
+                bancoPago.value = fila.dataset.bancoPago || '';
+                if (formaPago === 'cheque' && fila.dataset.chequeId && !chequePago.querySelector(`option[value="${fila.dataset.chequeId}"]`)) {
+                    const opcionChequeActual = new Option('Cheque registrado', fila.dataset.chequeId, false, false);
+                    chequePago.add(opcionChequeActual);
+                }
+                chequePago.value = fila.dataset.chequeId || '';
                 tituloModal.textContent = 'Editar movimiento';
                 botonGuardar.textContent = 'Guardar cambios';
                 montoError.hidden = true;
@@ -473,7 +534,10 @@
                         tipo,
                         monto: String(valor),
                         tipoFactura: tipoFactura.value,
-                        numeroFactura: numeroFactura.value
+                        numeroFactura: numeroFactura.value,
+                        formaPago: tipo === 'factura-compra' ? '' : formaPagoSeleccionada(),
+                        bancoPago: bancoPago.disabled ? '' : bancoPago.value,
+                        chequeId: chequePago.disabled ? '' : chequePago.value
                     })
                 });
 

@@ -191,6 +191,8 @@
 
 .modal-movimiento-lista[hidden] { display: none; }
 
+.modal-movimiento-lista--cheque { z-index: 1001; }
+
 .modal-movimiento-lista__dialog {
     width: min(100%, 560px);
     max-height: 600px;
@@ -198,6 +200,11 @@
     background: var(--color-surface);
     box-shadow: 0 24px 60px rgba(15, 23, 42, .28);
     overflow-y: auto;
+}
+
+.modal-movimiento-lista--cheque .modal-movimiento-lista__dialog {
+    width: min(100%, 680px);
+    max-height: min(700px, calc(100vh - 32px));
 }
 
 .modal-movimiento-lista__header {
@@ -247,6 +254,10 @@
 
 #datos-pago-lista {
     margin-top: var(--space-md);
+}
+
+#datos-pago-lista[hidden] {
+    display: none;
 }
 
 .modal-movimiento-lista__form legend,
@@ -306,11 +317,39 @@
     font-size: var(--font-size-xs);
 }
 
+.modal-movimiento-lista__debt {
+    margin: -7px 0 0;
+    color: var(--color-on-surface-variant);
+    font-size: var(--font-size-xs);
+}
+
+.modal-movimiento-lista__debt strong {
+    color: var(--color-error);
+}
+
 .modal-movimiento-lista__actions {
     display: flex;
     justify-content: flex-end;
     gap: 10px;
     padding-top: var(--space-sm);
+}
+
+.btn--nuevo-cheque {
+    justify-self: start;
+    padding: 7px 10px;
+    font-size: var(--font-size-sm);
+}
+
+.modal-nuevo-cheque__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-md);
+}
+
+@media (max-width: 640px) {
+    .modal-nuevo-cheque__grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 /* ── Tabla ───────────────────────────────────────────────────── */

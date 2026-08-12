@@ -1,16 +1,11 @@
 package com.sitra.sitra.viajes;
 
-import com.sitra.sitra.camiones.Camion;
-import com.sitra.sitra.choferes.Chofer;
-import com.sitra.sitra.clientes.Cliente;
 import com.sitra.sitra.camiones.CamionRepository;
 import com.sitra.sitra.choferes.ChoferRepository;
 import com.sitra.sitra.clientes.ClienteRepository;
 import com.sitra.sitra.usuarios.AuthService;
-import jakarta.persistence.*;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -39,7 +34,7 @@ public class ViajeController {
     }
 
     @GetMapping
-    public String listarViajes(@RequestParam(required = false) Long choferId, Model model, HttpSession session){
+    public String listarViajes(@RequestParam(required = false) Long choferId, Model model, HttpSession session) {
         Long usuarioId = usuarioId(session);
         var choferFiltro = choferId == null ? null : choferRepository.findByIdAndUsuarioId(choferId, usuarioId).orElseThrow();
         var viajes = choferId == null
@@ -48,6 +43,9 @@ public class ViajeController {
         LocalDate hoy = LocalDate.now();
         LocalDate inicioSemana = hoy.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
         LocalDate inicioMes = hoy.withDayOfMonth(1);
+
+        model.addAttribute("inicioSemana", inicioSemana);
+        model.addAttribute("inicioMes", inicioMes);
 
         double cobradoTotal = viajes.stream()
                 .filter(Viaje::isActivo)
@@ -79,7 +77,7 @@ public class ViajeController {
     }
 
     @GetMapping("/nuevo")
-    public String mostrarFormularioNuevo(Model model, HttpSession session){
+    public String mostrarFormularioNuevo(Model model, HttpSession session) {
         model.addAttribute("viaje", new Viaje());
         cargarDatosFormulario(model, usuarioId(session));
         return "viajes/formularioViaje";
@@ -95,7 +93,7 @@ public class ViajeController {
     }
 
     @PostMapping("/guardar")
-    public String guardarViaje(@ModelAttribute("viaje") Viaje viaje, HttpSession session){
+    public String guardarViaje(@ModelAttribute("viaje") Viaje viaje, HttpSession session) {
         Long usuarioId = usuarioId(session);
         if (viaje.getId() != null && viaje.getId() > 0) {
             Viaje viajeActual = viajeRepository.findByIdAndUsuarioId(viaje.getId(), usuarioId).orElseThrow();
@@ -107,8 +105,10 @@ public class ViajeController {
             viaje.setActivo(true);
         }
         viaje.setUsuarioId(usuarioId);
-        viaje.setCamion(camionRepository.findByIdAndUsuarioId(viaje.getCamion().getId(), usuarioId).orElseThrow());
-        viaje.setChofer(choferRepository.findByIdAndUsuarioId(viaje.getChofer().getId(), usuarioId).orElseThrow());
+        var chofer = choferRepository.findByIdAndUsuarioId(viaje.getChofer().getId(), usuarioId).orElseThrow();
+        viaje.setChofer(chofer);
+        viaje.setCamion(camionRepository.findByIdAndUsuarioIdAndChoferId(
+                viaje.getCamion().getId(), usuarioId, chofer.getId()).orElseThrow());
         viaje.setCliente(clienteRepository.findByIdAndUsuarioId(viaje.getCliente().getId(), usuarioId).orElseThrow());
         viajeRepository.save(viaje);
         return "redirect:/viajes";
@@ -141,190 +141,5 @@ public class ViajeController {
 
     private Long usuarioId(HttpSession session) {
         return ((AuthService.UsuarioAutenticado) session.getAttribute("usuario")).id();
-    }
-
-    @Entity
-    @Table(name = "viajes")
-    public static class Viaje {
-        @Id
-        @GeneratedValue(strategy = GenerationType.IDENTITY)
-        private Long id;
-
-        @Column(name = "usuario_id")
-        private Long usuarioId;
-
-        @OneToOne
-        @JoinColumn(name = "camion_id")
-        private Camion camion;
-
-        @OneToOne
-        @JoinColumn(name = "chofer_id")
-        private Chofer chofer;
-
-        @OneToOne
-        @JoinColumn(name = "cliente_id")
-        private Cliente cliente;
-
-        @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
-        private LocalDate fecha;
-        private String origen;
-        private String destino;
-        private Double kilometros;
-        private Double litrosCombustible;
-        private Double precioCombustible;
-        // Se conserva el nombre de columna anterior para no perder los valores ya almacenados.
-        @Column(name = "monto_cobrado")
-        private Double ingresoBruto;
-
-        @Column(name = "porcentaje_pago_chofer")
-        private Double porcentajePagoChofer = 15.0;
-
-        @Column(nullable = false)
-        private boolean activo = true;
-
-        public Viaje(){}
-
-        public Viaje(Camion camion, Chofer chofer, Cliente cliente, LocalDate fecha, String origen, String destino, Double kilometros, Double precioCombustible, Double ingresoBruto) {
-            this.camion = camion;
-            this.chofer = chofer;
-            this.cliente = cliente;
-            this.fecha = fecha;
-            this.origen = origen;
-            this.destino = destino;
-            this.kilometros = kilometros;
-            this.precioCombustible = precioCombustible;
-            this.ingresoBruto = ingresoBruto;
-        }
-
-        public Long getId() {
-            return id;
-        }
-
-        public void setId(Long id) {
-            this.id = id;
-        }
-
-        public Long getUsuarioId() {
-            return usuarioId;
-        }
-
-        public void setUsuarioId(Long usuarioId) {
-            this.usuarioId = usuarioId;
-        }
-
-        public Chofer getChofer() {
-            return chofer;
-        }
-
-        public void setChofer(Chofer chofer) {
-            this.chofer = chofer;
-        }
-
-        public Cliente getCliente() {
-            return cliente;
-        }
-
-        public void setCliente(Cliente cliente) {
-            this.cliente = cliente;
-        }
-
-        public LocalDate getFecha() {
-            return fecha;
-        }
-
-        public void setFecha(LocalDate fecha) {
-            this.fecha = fecha;
-        }
-
-        public String getOrigen() {
-            return origen;
-        }
-
-        public void setOrigen(String origen) {
-            this.origen = origen;
-        }
-
-        public String getDestino() {
-            return destino;
-        }
-
-        public void setDestino(String destino) {
-            this.destino = destino;
-        }
-
-        public Double getKilometros() {
-            return kilometros;
-        }
-
-        public void setKilometros(Double kilometros) {
-            this.kilometros = kilometros;
-        }
-
-        public Double getLitrosCombustible() {
-            return litrosCombustible;
-        }
-
-        public void setLitrosCombustible(Double litrosCombustible) {
-            this.litrosCombustible = litrosCombustible;
-        }
-
-        /**
-         * Consumo expresado en litros cada 100 km: litros / (kilómetros / 100).
-         */
-        @Transient
-        public Double getConsumoCombustible() {
-            if (litrosCombustible == null || kilometros == null || kilometros <= 0) {
-                return null;
-            }
-            return litrosCombustible / (kilometros / 100.0);
-        }
-
-        /**
-         * Importe a pagar al chofer según el porcentaje seleccionado del ingreso bruto.
-         */
-        @Transient
-        public Double getGastoChofer() {
-            return ingresoBruto == null ? null : ingresoBruto * (getPorcentajePagoChofer() / 100.0);
-        }
-
-        public Double getPorcentajePagoChofer() {
-            return porcentajePagoChofer == null ? 15.0 : porcentajePagoChofer;
-        }
-
-        public void setPorcentajePagoChofer(Double porcentajePagoChofer) {
-            this.porcentajePagoChofer = porcentajePagoChofer;
-        }
-
-        public Double getPrecioCombustible() {
-            return precioCombustible;
-        }
-
-        public void setPrecioCombustible(Double precioCombustible) {
-            this.precioCombustible = precioCombustible;
-        }
-
-        public Camion getCamion() {
-            return camion;
-        }
-
-        public void setCamion(Camion camion) {
-            this.camion = camion;
-        }
-
-        public Double getIngresoBruto() {
-            return ingresoBruto;
-        }
-
-        public void setIngresoBruto(Double ingresoBruto) {
-            this.ingresoBruto = ingresoBruto;
-        }
-
-        public boolean isActivo() {
-            return activo;
-        }
-
-        public void setActivo(boolean activo) {
-            this.activo = activo;
-        }
     }
 }

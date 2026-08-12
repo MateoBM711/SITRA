@@ -25,36 +25,6 @@
                     <p class="page-banner__subtitle">Detalle completo del camión registrado en el sistema.</p>
                 </div>
             </div>
-            <div class="estado-total-container">
-                <span class="estado-label">Estado:</span>
-                <span class="badge"
-                      th:classappend="${camion.activo} ? 'badge--active' : 'badge--inactive'"
-                      th:text="${camion.activo} ? 'Activo' : 'Inactivo'">Activo</span>
-            </div>
-        </div>
-
-        <!-- Mensajes de feedback (success / error) -->
-        <div th:if="${mensaje}" class="alert alert--success" role="alert">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
-                 viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                 aria-hidden="true">
-                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-                <polyline points="22 4 12 14.01 9 11.01"/>
-            </svg>
-            <span th:text="${mensaje}">Operación exitosa.</span>
-        </div>
-
-        <div th:if="${error}" class="alert alert--error" role="alert">
-            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
-                 viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                 aria-hidden="true">
-                <circle cx="12" cy="12" r="10"/>
-                <line x1="12" y1="8" x2="12" y2="12"/>
-                <line x1="12" y1="16" x2="12.01" y2="16"/>
-            </svg>
-            <span th:text="${error}">Ocurrió un error.</span>
         </div>
 
         <!-- Tarjeta contenedora del detalle -->
@@ -63,9 +33,6 @@
             <!-- Barra superior: estado + acciones -->
             <div class="data-card__toolbar">
                 <div class="toolbar__estado">
-                    <span class="badge"
-                          th:classappend="${camion.activo} ? 'badge--active' : 'badge--inactive'"
-                          th:text="${camion.activo} ? 'Activo' : 'Inactivo'">Activo</span>
                 </div>
                 <div class="toolbar__actions">
                     <a th:href="@{/camiones/editar/{id}(id=${camion.id})}" class="btn btn--secondary">
@@ -128,7 +95,7 @@
                 <section class="detalle-seccion detalle-seccion--full">
                     <h3 class="detalle-seccion__titulo">Documentos</h3>
 
-                    <div class="table-wrapper" th:if="${!#lists.isEmpty(camion.documentos)}">
+                    <div class="table-wrapper" th:if="${!#lists.isEmpty(documentos)}">
                         <table class="data-table" id="tablaDocumentos">
                             <thead>
                             <tr>
@@ -140,7 +107,7 @@
                             </tr>
                             </thead>
                             <tbody>
-                            <tr th:each="doc : ${camion.documentos}">
+                            <tr th:each="doc : ${documentos}">
                                 <td th:text="${doc.tipo.descripcion}">VTV</td>
                                 <td th:text="${doc.numeroDocumento ?: '-'}">-</td>
                                 <td th:text="${doc.fechaEmision != null ? #temporals.format(doc.fechaEmision, 'dd/MM/yyyy') : '-'}">-</td>
@@ -150,12 +117,22 @@
                                           th:classappend="${!doc.activo} ? 'badge--inactive' : (${doc.vencido} ? 'badge--danger' : (${doc.proximoAVencer} ? 'badge--warning' : 'badge--success'))"
                                           th:text="${!doc.activo} ? 'Reemplazado' : (${doc.vencido} ? 'Vencido' : (${doc.proximoAVencer} ? 'Próximo a vencer' : 'Vigente'))">Vigente</span>
                                 </td>
+                                <td class="documento-accion">
+                                    <button type="button" class="btn-pagar-documento"
+                                            title="Marcar como pagado"
+                                            th:attr="data-url=@{/camiones/detalle/{camionId}/documentos/{documentoId}/pagar(camionId=${camion.id}, documentoId=${doc.id})},data-tipo=${doc.tipo.descripcion},data-vencimiento=${#temporals.format(doc.fechaVencimiento, 'yyyy-MM-dd')}">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                            <polyline points="20 6 9 17 4 12"/>
+                                        </svg>
+                                        <span class="sr-only">Marcar como pagado</span>
+                                    </button>
+                                </td>
                             </tr>
                             </tbody>
                         </table>
                     </div>
 
-                    <p class="detalle-vacio" th:if="${#lists.isEmpty(camion.documentos)}">
+                    <p class="detalle-vacio" th:if="${#lists.isEmpty(documentos)}">
                         Este camión no tiene documentos cargados.
                     </p>
                 </section>
@@ -170,8 +147,60 @@
 </div>
 <!-- /sitra-main -->
 
+<div id="modal-pago-documento" class="modal-pago-documento" role="dialog" aria-modal="true" aria-labelledby="modal-pago-documento-titulo" hidden>
+    <div class="modal-pago-documento__dialog">
+        <div class="modal-pago-documento__header">
+            <div>
+                <h2 id="modal-pago-documento-titulo">Registrar pago</h2>
+            </div>
+            <button id="cerrar-modal-pago-documento" type="button" class="modal-pago-documento__close" aria-label="Cerrar">&times;</button>
+        </div>
+        <form id="form-pago-documento" method="post">
+            <th:block th:if="${_csrf != null}">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+            </th:block>
+            <p id="modal-pago-documento-texto" class="modal-pago-documento__text"></p>
+            <label class="modal-pago-documento__field" for="fecha-vencimiento-pago">
+                Nueva fecha de vencimiento
+                <input id="fecha-vencimiento-pago" name="fechaVencimiento" type="date" required />
+            </label>
+            <div class="modal-pago-documento__actions">
+                <button id="cancelar-modal-pago-documento" type="button" class="btn btn--outline">Cancelar</button>
+                <button type="submit" class="btn btn--secondary">Guardar pago</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <!-- Scripts compartidos -->
 <th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+
+<script>
+    (() => {
+        const modal = document.getElementById('modal-pago-documento');
+        const form = document.getElementById('form-pago-documento');
+        const fecha = document.getElementById('fecha-vencimiento-pago');
+        const texto = document.getElementById('modal-pago-documento-texto');
+        const cerrar = () => { modal.hidden = true; };
+
+        document.querySelectorAll('.btn-pagar-documento').forEach((boton) => {
+            boton.addEventListener('click', () => {
+                form.action = boton.dataset.url;
+                fecha.value = boton.dataset.vencimiento;
+                texto.textContent = `Registrá el pago de ${boton.dataset.tipo} e ingresá su nuevo vencimiento.`;
+                modal.hidden = false;
+                fecha.focus();
+            });
+        });
+
+        document.getElementById('cerrar-modal-pago-documento').addEventListener('click', cerrar);
+        document.getElementById('cancelar-modal-pago-documento').addEventListener('click', cerrar);
+        modal.addEventListener('click', (event) => { if (event.target === modal) cerrar(); });
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && !modal.hidden) cerrar();
+        });
+    })();
+</script>
 
 </body>
 </html>

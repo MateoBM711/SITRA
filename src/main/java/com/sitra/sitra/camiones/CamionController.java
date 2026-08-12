@@ -13,6 +13,7 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
 
@@ -156,8 +157,25 @@ public class CamionController {
     //Ver detalle del camion
     @GetMapping("/detalle/{id}")
     public String verDetalleCamion(@PathVariable Long id, Model model, HttpSession session){
-        model.addAttribute("camion", camionRepository.findByIdAndUsuarioId(id, usuarioId(session)).orElseThrow());
+        Long usuarioId = usuarioId(session);
+        Camion camion = camionRepository.findByIdAndUsuarioId(id, usuarioId).orElseThrow();
+        model.addAttribute("camion", camion);
+        model.addAttribute("documentos", documentoService.conservarMasRecientesPorTipo(id, usuarioId));
         return "camiones/detalleCamion";
+    }
+
+    @PostMapping("/detalle/{camionId}/documentos/{documentoId}/pagar")
+    public String registrarPagoDocumento(@PathVariable Long camionId,
+                                         @PathVariable Long documentoId,
+                                         @RequestParam("fechaVencimiento") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fechaVencimiento,
+                                         HttpSession session,
+                                         RedirectAttributes redirectAttributes) {
+        boolean actualizado = documentoService.registrarPago(
+                documentoId, camionId, usuarioId(session), fechaVencimiento);
+        redirectAttributes.addFlashAttribute(
+                actualizado ? "mensaje" : "error",
+                actualizado ? "Pago registrado y vencimiento actualizado." : "No se encontró el documento.");
+        return "redirect:/camiones/detalle/" + camionId;
     }
 
     private Long usuarioId(HttpSession session) {

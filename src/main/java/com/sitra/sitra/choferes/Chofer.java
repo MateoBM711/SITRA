@@ -31,8 +31,6 @@ public class Chofer {
     private String domicilio;
     private boolean activo;
 
-    //private List<Viaje> viajes;
-
     public Chofer(){}
 
     public Chofer(String nombre, String dni, LocalDate vencimientoCarnet,String telefono, String domicilio) {
@@ -85,8 +83,15 @@ public class Chofer {
     }
 
     public boolean isCarnetProximoAVencer() {
+        LocalDate hoy = LocalDate.now();
         return vencimientoCarnet != null
-                && !vencimientoCarnet.isAfter(LocalDate.now().plusMonths(1));
+                && !vencimientoCarnet.isBefore(hoy)
+                && vencimientoCarnet.isBefore(hoy.plusDays(30));
+    }
+
+    public boolean isCarnetVencido() {
+        return vencimientoCarnet != null
+                && vencimientoCarnet.isBefore(LocalDate.now());
     }
 
     public String getTelefono() {

@@ -38,6 +38,15 @@ public class MovimientoCliente {
     @Column(nullable = false)
     private String comprobante;
 
+    @Column(name = "forma_pago")
+    private String formaPago;
+
+    @Column(name = "banco_pago")
+    private String bancoPago;
+
+    @Column(name = "cheque_id")
+    private Long chequeId;
+
     @Column(nullable = false, precision = 19, scale = 2)
     private BigDecimal saldoPosterior;
 
@@ -95,6 +104,30 @@ public class MovimientoCliente {
 
     public void setComprobante(String comprobante) {
         this.comprobante = comprobante;
+    }
+
+    public String getFormaPago() {
+        return formaPago;
+    }
+
+    public void setFormaPago(String formaPago) {
+        this.formaPago = formaPago;
+    }
+
+    public String getBancoPago() {
+        return bancoPago;
+    }
+
+    public void setBancoPago(String bancoPago) {
+        this.bancoPago = bancoPago;
+    }
+
+    public Long getChequeId() {
+        return chequeId;
+    }
+
+    public void setChequeId(Long chequeId) {
+        this.chequeId = chequeId;
     }
 
     public void setSaldoPosterior(BigDecimal saldoPosterior) {

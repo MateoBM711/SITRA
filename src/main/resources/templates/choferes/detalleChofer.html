@@ -37,9 +37,6 @@
             <!-- Barra superior: estado + acciones -->
             <div class="data-card__toolbar" style="justify-content: space-between">
                 <div class="toolbar__estado">
-                    <span class="badge"
-                          th:classappend="${chofer.activo} ? 'badge--active' : 'badge--inactive'"
-                          th:text="${chofer.activo} ? 'Activo' : 'Inactivo'">Activo</span>
                 </div>
                 <div class="toolbar__actions">
                     <a th:href="@{/choferes/editar/{id}(id=${chofer.id})}" class="btn btn--secondary">
@@ -99,7 +96,13 @@
                         </div>
                         <div class="detalle-item">
                             <dt>Vencimiento del carnet</dt>
-                            <dd th:text="${chofer.vencimientoCarnet != null ? #temporals.format(chofer.vencimientoCarnet, 'dd/MM/yyyy') : '-'}">-</dd>
+                            <dd>
+                                <span th:text="${chofer.vencimientoCarnet != null ? #temporals.format(chofer.vencimientoCarnet, 'dd/MM/yyyy') : '-'}">-</span>
+                                <span th:if="${chofer.carnetVencido}"
+                                      class="badge badge--danger">Carnet vencido</span>
+                                <span th:if="${chofer.carnetProximoAVencer}"
+                                      class="badge badge--warning">Carnet próximo a vencer</span>
+                            </dd>
                         </div>
                     </dl>
                 </section>

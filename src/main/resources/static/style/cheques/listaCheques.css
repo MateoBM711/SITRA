@@ -238,9 +238,12 @@
     white-space: nowrap;
 }
 
+.col-importe,
 .cheque-col-importe {
-    width: 110px;
+    width: 190px;
+    min-width: 190px;
     text-align: left;
+    white-space: nowrap;
 }
 
 .cheque-col-estado {
@@ -275,6 +278,11 @@
 .badge--inactive {
     background-color: #f1f5f9;
     color: var(--color-outline);
+}
+
+.badge--danger {
+    background-color: #fee2e2;
+    color: #b91c1c;
 }
 
 /* ── Botones de acción ───────────────────────────────────────── */

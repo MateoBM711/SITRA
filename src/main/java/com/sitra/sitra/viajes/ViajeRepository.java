@@ -6,13 +6,13 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
-public interface ViajeRepository extends JpaRepository<ViajeController.Viaje, Long> {
-    List<ViajeController.Viaje> findAllByUsuarioIdOrderByActivoDescFechaDesc(Long usuarioId);
-    List<ViajeController.Viaje> findAllByUsuarioIdIsNull();
+public interface ViajeRepository extends JpaRepository<Viaje, Long> {
+    List<Viaje> findAllByUsuarioIdOrderByActivoDescFechaDesc(Long usuarioId);
+    List<Viaje> findAllByUsuarioIdIsNull();
 
-    List<ViajeController.Viaje> findAllByChoferIdAndUsuarioIdOrderByActivoDescFechaDesc(Long choferId, Long usuarioId);
+    List<Viaje> findAllByChoferIdAndUsuarioIdOrderByActivoDescFechaDesc(Long choferId, Long usuarioId);
 
-    Optional<ViajeController.Viaje> findByIdAndUsuarioId(Long id, Long usuarioId);
+    Optional<Viaje> findByIdAndUsuarioId(Long id, Long usuarioId);
 
     long countByChoferIdAndUsuarioIdAndActivoTrue(Long choferId, Long usuarioId);
 

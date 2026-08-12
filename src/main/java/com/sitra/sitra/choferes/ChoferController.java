@@ -79,6 +79,9 @@ public class ChoferController {
         if (chofer.getId() != null && chofer.getId()>0){
             Chofer choferActual = choferRepository.findByIdAndUsuarioId(chofer.getId(), usuarioId).orElseThrow();
             chofer.setActivo(choferActual.isActivo());
+            if (chofer.getVencimientoCarnet() == null) {
+                chofer.setVencimientoCarnet(choferActual.getVencimientoCarnet());
+            }
         } else {
             chofer.setActivo(true);
         }

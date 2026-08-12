@@ -1,7 +1,10 @@
 package com.sitra.sitra.cheques;
 
 import org.springframework.stereotype.Service;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -33,6 +36,26 @@ public class ChequeService {
 
         if (!errores.isEmpty()) {
             throw new ChequeValidationException(errores);
+        }
+    }
+
+    @Transactional
+    public void actualizarEstadosVencidos() {
+        chequeRepository.actualizarDisponiblesVencidos(
+                TipoEstado.DISPONIBLE, TipoEstado.VENCIDO, LocalDate.now());
+    }
+
+    @Scheduled(cron = "0 0 0 * * *")
+    @Transactional
+    public void actualizarEstadosVencidosDiariamente() {
+        actualizarEstadosVencidos();
+    }
+
+    public void actualizarEstadoPorVencimiento(Cheque cheque) {
+        if (cheque.getEstado() == TipoEstado.DISPONIBLE
+                && cheque.getFechaVencimiento() != null
+                && cheque.getFechaVencimiento().isBefore(LocalDate.now())) {
+            cheque.setEstado(TipoEstado.VENCIDO);
         }
     }
 

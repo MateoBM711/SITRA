@@ -1,8 +1,12 @@
 package com.sitra.sitra.clientes;
 
 import com.sitra.sitra.usuarios.AuthService;
+import com.sitra.sitra.cheques.Cheque;
+import com.sitra.sitra.cheques.ChequeRepository;
+import com.sitra.sitra.cheques.TipoEstado;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -34,13 +38,15 @@ public class ClienteController {
     private final ClienteRepository clienteRepository;
     private final ClienteService clienteService;
     private final MovimientoClienteRepository movimientoClienteRepository;
+    private final ChequeRepository chequeRepository;
 
     @Autowired
     public ClienteController(ClienteRepository clienteRepository, ClienteService clienteService,
-                             MovimientoClienteRepository movimientoClienteRepository) {
+                             MovimientoClienteRepository movimientoClienteRepository, ChequeRepository chequeRepository) {
         this.clienteRepository = clienteRepository;
         this.clienteService = clienteService;
         this.movimientoClienteRepository = movimientoClienteRepository;
+        this.chequeRepository = chequeRepository;
     }
 
     // Mostrar lista de clientes
@@ -49,6 +55,7 @@ public class ClienteController {
         Long usuarioId = usuarioId(session);
         List<Cliente> clientes = clienteRepository.findAllByUsuarioIdOrderByActivoDescRazonSocialAsc(usuarioId);
         model.addAttribute("clientes", clientes);
+        model.addAttribute("chequesDisponibles", chequesDisponibles(usuarioId));
         LocalDateTime ahora = LocalDateTime.now();
         LocalDateTime inicioSemana = ahora.toLocalDate().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).atStartOfDay();
         LocalDateTime inicioUltimosTreintaDias = ahora.minusDays(30);
@@ -185,7 +192,12 @@ public class ClienteController {
             return "clientes/formularioCliente";
         }
 
-        clienteRepository.save(cliente);
+        try {
+            clienteRepository.saveAndFlush(cliente);
+        } catch (DataIntegrityViolationException ex) {
+            result.rejectValue("cuit", "duplicado", "Ya existe un cliente con ese CUIT.");
+            return "clientes/formularioCliente";
+        }
         return "redirect:/clientes";
     }
 
@@ -223,6 +235,7 @@ public class ClienteController {
         Long usuarioId = usuarioId(session);
         model.addAttribute("cliente", clienteRepository.findByIdAndUsuarioId(id, usuarioId).orElseThrow());
         model.addAttribute("movimientos", movimientoClienteRepository.findByClienteIdAndUsuarioIdOrderByFechaDescIdDesc(id, usuarioId));
+        model.addAttribute("chequesDisponibles", chequesDisponibles(usuarioId));
         return "clientes/detalleCliente";
     }
 
@@ -234,12 +247,16 @@ public class ClienteController {
                                                           @RequestParam(name = "monto", required = false) BigDecimal monto,
                                                           @RequestParam(name = "tipoFactura", required = false) String tipoFactura,
                                                           @RequestParam(name = "numeroFactura", required = false) String numeroFactura,
+                                                          @RequestParam(name = "formaPago", required = false) String formaPago,
+                                                          @RequestParam(name = "bancoPago", required = false) String bancoPago,
+                                                          @RequestParam(name = "chequeId", required = false) Long chequeId,
                                                           HttpSession session) {
-        MovimientoCliente movimiento = clienteService.registrarMovimiento(id, usuarioId(session), tipo, monto, tipoFactura, numeroFactura);
+        MovimientoCliente movimiento = clienteService.registrarMovimiento(id, usuarioId(session), tipo, monto, tipoFactura, numeroFactura, formaPago, bancoPago, chequeId);
         return new MovimientoClienteResponse(
                 movimiento.getId(), movimiento.getTipo(), movimiento.getMonto(), movimiento.getFechaFormateada(), movimiento.getTipoDescripcion(), movimiento.getTipoClase(),
                 movimiento.getComprobante(), movimiento.getMontoFormateado(), movimiento.getMontoClase(),
-                movimiento.getSaldoPosteriorFormateado(), movimiento.getSaldoPosterior()
+                movimiento.getSaldoPosteriorFormateado(), movimiento.getSaldoPosterior(), movimiento.getFormaPago(),
+                movimiento.getBancoPago(), movimiento.getChequeId()
         );
     }
 
@@ -249,8 +266,11 @@ public class ClienteController {
                                  @RequestParam String tipo, @RequestParam BigDecimal monto,
                                  @RequestParam(required = false) String tipoFactura,
                                  @RequestParam(required = false) String numeroFactura,
+                                 @RequestParam(required = false) String formaPago,
+                                 @RequestParam(required = false) String bancoPago,
+                                 @RequestParam(required = false) Long chequeId,
                                  HttpSession session) {
-        clienteService.editarMovimiento(id, usuarioId(session), movimientoId, tipo, monto, tipoFactura, numeroFactura);
+        clienteService.editarMovimiento(id, usuarioId(session), movimientoId, tipo, monto, tipoFactura, numeroFactura, formaPago, bancoPago, chequeId);
     }
 
     @DeleteMapping("/detalle/{id}/movimientos/{movimientoId}")
@@ -260,11 +280,18 @@ public class ClienteController {
     }
 
     public record MovimientoClienteResponse(Long id, String tipoCodigo, BigDecimal montoValor, String fecha, String tipo, String tipoClase, String comprobante,
-                                            String monto, String montoClase, String saldo, BigDecimal saldoActual) {
+                                            String monto, String montoClase, String saldo, BigDecimal saldoActual, String formaPago,
+                                            String bancoPago, Long chequeId) {
     }
 
     private Long usuarioId(HttpSession session) {
         return ((AuthService.UsuarioAutenticado) session.getAttribute("usuario")).id();
+    }
+
+    private List<Cheque> chequesDisponibles(Long usuarioId) {
+        return chequeRepository.findByUsuarioId(usuarioId).stream()
+                .filter(cheque -> cheque.getEstado() == TipoEstado.DISPONIBLE)
+                .toList();
     }
 
 }

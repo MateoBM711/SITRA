@@ -6,7 +6,10 @@ import java.text.DecimalFormatSymbols;
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "clientes")
+@Table(name = "clientes", uniqueConstraints = @UniqueConstraint(
+        name = "uk_clientes_usuario_cuit",
+        columnNames = {"usuario_id", "cuit"}
+))
 public class Cliente {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -19,7 +22,7 @@ public class Cliente {
     @Column(nullable = false, length = 100)
     private String razonSocial;
 
-    @Column(nullable = false, unique = true, length = 20)
+    @Column(nullable = false, length = 20)
     private String cuit;
 
     private String telefono;

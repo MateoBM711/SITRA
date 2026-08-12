@@ -3,6 +3,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const form = document.getElementById('form-movimiento');
     const amountInput = document.getElementById('monto-movimiento');
     const amountHelp = document.getElementById('ayuda-monto');
+    const clientDebt = document.getElementById('deuda-cliente-movimiento');
     const invoiceData = document.getElementById('datos-factura');
     const invoiceType = document.getElementById('tipo-factura');
     const invoiceNumber = document.getElementById('numero-factura');
@@ -10,6 +11,19 @@ document.addEventListener('DOMContentLoaded', () => {
     const detailBalance = document.getElementById('saldo-detalle');
     const historyBody = document.getElementById('historial-movimientos-body');
     const radios = document.querySelectorAll('input[name="tipoMovimiento"]');
+    const paymentData = document.getElementById('datos-pago-cliente');
+    const paymentTypes = document.querySelectorAll('input[name="formaPagoCliente"]');
+    const bankContainer = document.getElementById('banco-pago-cliente-contenedor');
+    const bankInput = document.getElementById('banco-pago-cliente');
+    const checkContainer = document.getElementById('cheque-pago-cliente-contenedor');
+    const checkInput = document.getElementById('cheque-pago-cliente');
+    const newCheckModal = document.getElementById('modal-nuevo-cheque');
+    const newCheckForm = document.getElementById('form-nuevo-cheque');
+    const newCheckNumber = document.getElementById('nuevo-cheque-numero');
+    const newCheckAmount = document.getElementById('nuevo-cheque-importe');
+    const newCheckIssueDate = document.getElementById('nuevo-cheque-emision');
+    const newCheckDueDate = document.getElementById('nuevo-cheque-vencimiento');
+    const newCheckHelp = document.getElementById('ayuda-nuevo-cheque');
     const modalTitle = document.getElementById('modal-titulo');
     const submitButton = document.getElementById('guardar-movimiento');
     const deleteModal = document.getElementById('modalConfirmarBorrado');
@@ -42,19 +56,23 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    function updateClientDebt() {
+        clientDebt.textContent = formatCurrency(Math.max(currentBalance, 0));
+    }
+
     function selectedType() {
         return document.querySelector('input[name="tipoMovimiento"]:checked').value;
     }
 
-    function invoicePrefix() {
-        return '00002-';
+    function selectedPaymentMethod() {
+        return document.querySelector('input[name="formaPagoCliente"]:checked').value;
     }
 
     function formatInvoiceNumber(value) {
         const digits = value.replace(/\D/g, '');
-        const hasInvoicePrefix = /^0000\d-/.test(value);
-        const suffix = hasInvoicePrefix ? digits.slice(5, 13) : digits.slice(-8);
-        return `${invoicePrefix()}${suffix}`;
+        const pointOfSale = digits.slice(0, 5);
+        const number = digits.slice(5, 13);
+        return number ? `${pointOfSale}-${number}` : pointOfSale;
     }
 
     function updateAmountField() {
@@ -64,6 +82,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (isTotalPayment && editingMovementId === null) amountInput.value = formatCurrency(Math.abs(currentBalance));
         invoiceData.classList.remove('hidden');
         invoiceData.setAttribute('aria-hidden', 'false');
+        paymentData.hidden = selectedType() === 'factura-venta';
+        updatePaymentMethodFields();
         amountHelp.textContent = isTotalPayment
             ? `Se cancelará la deuda actual de ${formatCurrency(currentBalance)}.`
             : selectedType() === 'factura-venta'
@@ -71,11 +91,57 @@ document.addEventListener('DOMContentLoaded', () => {
                 : 'El importe reducirá la deuda del cliente.';
     }
 
+    function updatePaymentMethodFields() {
+        const isPayment = !paymentData.hidden;
+        const method = selectedPaymentMethod();
+        const showBank = isPayment && method === 'transferencia';
+        const showCheck = isPayment && method === 'cheque';
+
+        bankContainer.hidden = !showBank;
+        bankInput.disabled = !showBank;
+        bankInput.required = showBank;
+        checkContainer.hidden = !showCheck;
+        checkInput.disabled = !showCheck;
+        checkInput.required = showCheck;
+    }
+
+    function cargarMontoDelCheque() {
+        const importe = Number(checkInput.selectedOptions[0]?.dataset.importe);
+        if (Number.isFinite(importe)) {
+            amountInput.value = formatCurrency(importe);
+            amountInput.setCustomValidity('');
+        }
+    }
+
+    function todayIso() {
+        const today = new Date();
+        const offset = today.getTimezoneOffset();
+        return new Date(today.getTime() - offset * 60000).toISOString().slice(0, 10);
+    }
+
+    function closeNewCheckModal() {
+        newCheckModal.classList.add('hidden');
+    }
+
+    function openNewCheckModal() {
+        newCheckForm.reset();
+        const today = todayIso();
+        newCheckIssueDate.value = today;
+        newCheckDueDate.value = today;
+        newCheckDueDate.min = today;
+        newCheckHelp.textContent = 'El cheque se registrará como disponible.';
+        newCheckModal.classList.remove('hidden');
+        window.setTimeout(() => newCheckNumber.focus(), 0);
+    }
+
     function resetForm() {
         editingMovementId = null;
         form.reset();
         amountInput.disabled = false;
         amountInput.required = true;
+        document.querySelector('input[name="formaPagoCliente"][value="efectivo"]').checked = true;
+        bankInput.value = '';
+        checkInput.value = '';
         updateAmountField();
     }
 
@@ -99,6 +165,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function openModal() {
         modalTitle.textContent = 'Registrar movimiento';
         submitButton.textContent = 'Registrar';
+        updateClientDebt();
         modal.classList.remove('hidden');
         updateAmountField();
         window.setTimeout(() => amountInput.focus(), 0);
@@ -107,7 +174,12 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('abrir-modal-saldo').addEventListener('click', openModal);
     document.getElementById('cancelar-modal').addEventListener('click', closeModal);
     document.getElementById('cerrar-modal').addEventListener('click', closeModal);
+    document.getElementById('abrir-modal-nuevo-cheque').addEventListener('click', openNewCheckModal);
+    document.getElementById('cerrar-modal-nuevo-cheque').addEventListener('click', closeNewCheckModal);
+    document.getElementById('cancelar-modal-nuevo-cheque').addEventListener('click', closeNewCheckModal);
     radios.forEach((radio) => radio.addEventListener('change', updateAmountField));
+    paymentTypes.forEach((input) => input.addEventListener('change', updatePaymentMethodFields));
+    checkInput.addEventListener('change', cargarMontoDelCheque);
     historyBody.addEventListener('click', async (event) => {
         const action = event.target.closest('.movimiento-accion');
         if (!action) return;
@@ -122,6 +194,13 @@ document.addEventListener('DOMContentLoaded', () => {
             const invoiceMatch = row.dataset.comprobante.match(/^([ABC])-(.+)$/);
             invoiceType.value = invoiceMatch ? invoiceMatch[1] : 'A';
             invoiceNumber.value = invoiceMatch ? formatInvoiceNumber(invoiceMatch[2]) : '';
+            const paymentMethod = row.dataset.formaPago || 'efectivo';
+            document.querySelector(`input[name="formaPagoCliente"][value="${paymentMethod}"]`).checked = true;
+            bankInput.value = row.dataset.bancoPago || '';
+            if (paymentMethod === 'cheque' && row.dataset.chequeId && !checkInput.querySelector(`option[value="${row.dataset.chequeId}"]`)) {
+                checkInput.add(new Option('Cheque registrado', row.dataset.chequeId, false, false));
+            }
+            checkInput.value = row.dataset.chequeId || '';
             modalTitle.textContent = 'Editar movimiento';
             submitButton.textContent = 'Guardar cambios';
             modal.classList.remove('hidden');
@@ -159,7 +238,67 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
+        if (event.key !== 'Escape') return;
+        if (!newCheckModal.classList.contains('hidden')) {
+            closeNewCheckModal();
+        } else if (!modal.classList.contains('hidden')) {
+            closeModal();
+        }
+    });
+
+    newCheckModal.addEventListener('click', (event) => {
+        if (event.target === newCheckModal) closeNewCheckModal();
+    });
+
+    newCheckNumber.addEventListener('input', () => {
+        newCheckNumber.value = newCheckNumber.value.replace(/\D/g, '');
+        newCheckNumber.setCustomValidity('');
+    });
+
+    newCheckAmount.addEventListener('input', () => {
+        const cents = newCheckAmount.value.replace(/\D/g, '');
+        newCheckAmount.value = cents ? formatCurrency(Number(cents) / 100) : '';
+        newCheckAmount.setCustomValidity('');
+    });
+
+    newCheckForm.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const amount = parseCurrency(newCheckAmount.value);
+        if (!Number.isFinite(amount) || amount <= 0) {
+            newCheckAmount.setCustomValidity('Ingresá un importe válido.');
+            newCheckForm.reportValidity();
+            newCheckAmount.focus();
+            return;
+        }
+
+        try {
+            const response = await fetch('/cheques/api', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'},
+                body: new URLSearchParams({
+                    numero: newCheckNumber.value,
+                    tipoCheque: document.getElementById('nuevo-cheque-tipo').value,
+                    banco: document.getElementById('nuevo-cheque-banco').value,
+                    importe: String(amount),
+                    fechaEmision: newCheckIssueDate.value,
+                    fechaVencimiento: newCheckDueDate.value,
+                    librador: document.getElementById('nuevo-cheque-librador').value,
+                    beneficiario: document.getElementById('nuevo-cheque-beneficiario').value
+                })
+            });
+            if (!response.ok) throw new Error('No se pudo agregar el cheque.');
+
+            const cheque = await response.json();
+            const label = `${cheque.numero} — ${cheque.banco} — ${formatCurrency(Number(cheque.importe))}`;
+            const option = new Option(label, cheque.id, true, true);
+            option.dataset.importe = cheque.importe;
+            checkInput.add(option);
+            cargarMontoDelCheque();
+            closeNewCheckModal();
+        } catch (error) {
+            newCheckHelp.textContent = 'No se pudo agregar el cheque. Verificá que el número y banco no estén repetidos.';
+            newCheckNumber.focus();
+        }
     });
 
     form.addEventListener('submit', async (event) => {
@@ -185,7 +324,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     tipo: type,
                     monto: String(amount),
                     tipoFactura: invoiceType.value,
-                    numeroFactura: invoiceNumber.value
+                    numeroFactura: invoiceNumber.value,
+                    formaPago: type === 'factura-venta' ? '' : selectedPaymentMethod(),
+                    bancoPago: bankInput.disabled ? '' : bankInput.value,
+                    chequeId: checkInput.disabled ? '' : checkInput.value
                 })
             });
 
@@ -201,6 +343,7 @@ document.addEventListener('DOMContentLoaded', () => {
             principalBalance.textContent = formatCurrency(currentBalance);
             detailBalance.textContent = formatCurrency(currentBalance);
             updateBalanceAppearance();
+            updateClientDebt();
 
             document.getElementById('historial-vacio')?.remove();
             const row = document.createElement('tr');
@@ -208,6 +351,9 @@ document.addEventListener('DOMContentLoaded', () => {
             row.dataset.tipo = movimiento.tipoCodigo;
             row.dataset.monto = movimiento.montoValor;
             row.dataset.comprobante = movimiento.comprobante;
+            row.dataset.formaPago = movimiento.formaPago || '';
+            row.dataset.bancoPago = movimiento.bancoPago || '';
+            row.dataset.chequeId = movimiento.chequeId || '';
             row.innerHTML = `
                 <td>${movimiento.fecha}</td>
                 <td><span class="movimiento-tipo ${movimiento.tipoClase}">${movimiento.tipo}</span></td>

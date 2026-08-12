@@ -1,5 +1,9 @@
 package com.sitra.sitra.clientes;
 
+import com.sitra.sitra.cheques.Cheque;
+import com.sitra.sitra.cheques.ChequeRepository;
+import com.sitra.sitra.cheques.TipoCheque;
+import com.sitra.sitra.cheques.TipoEstado;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
@@ -13,10 +17,13 @@ public class ClienteService {
 
     private ClienteRepository clienteRepository;
     private final MovimientoClienteRepository movimientoClienteRepository;
+    private final ChequeRepository chequeRepository;
 
-    public ClienteService(ClienteRepository clienteRepository, MovimientoClienteRepository movimientoClienteRepository) {
+    public ClienteService(ClienteRepository clienteRepository, MovimientoClienteRepository movimientoClienteRepository,
+                          ChequeRepository chequeRepository) {
         this.clienteRepository = clienteRepository;
         this.movimientoClienteRepository = movimientoClienteRepository;
+        this.chequeRepository = chequeRepository;
     }
     public Double calcularSaldoTotal(Long usuarioId) {
         // Llama al repositorio (usando la Opción 2 que vimos antes)
@@ -59,7 +66,8 @@ public class ClienteService {
 
     @Transactional
     public MovimientoCliente registrarMovimiento(Long clienteId, Long usuarioId, String tipo, BigDecimal monto,
-                                                 String tipoFactura, String numeroFactura) {
+                                                 String tipoFactura, String numeroFactura, String formaPago,
+                                                 String bancoPago, Long chequeId) {
         Cliente cliente = clienteRepository.findByIdAndUsuarioId(clienteId, usuarioId).orElseThrow();
         BigDecimal saldoActual = cliente.getSaldoActual() == null ? BigDecimal.ZERO : cliente.getSaldoActual();
         BigDecimal montoMovimiento;
@@ -85,20 +93,37 @@ public class ClienteService {
 
         cliente.setSaldoActual(saldoActual);
         clienteRepository.save(cliente);
+        Cheque cheque = validarFormaPago(tipo, usuarioId, formaPago, bancoPago, chequeId, null);
         String comprobante = crearComprobante(tipo, tipoFactura, numeroFactura);
         MovimientoCliente movimiento = new MovimientoCliente(clienteId, tipo, montoMovimiento, comprobante, saldoActual);
         movimiento.setUsuarioId(usuarioId);
+        movimiento.setFormaPago(esCobro(tipo) ? formaPago : null);
+        movimiento.setBancoPago("transferencia".equals(formaPago) ? bancoPago.trim() : null);
+        movimiento.setChequeId(cheque == null ? null : cheque.getId());
+        if (cheque != null) {
+            marcarChequeComoEntregado(cheque);
+            chequeRepository.save(cheque);
+        }
         return movimientoClienteRepository.save(movimiento);
     }
 
     @Transactional
     public void editarMovimiento(Long clienteId, Long usuarioId, Long movimientoId, String tipo, BigDecimal monto,
-                                 String tipoFactura, String numeroFactura) {
+                                 String tipoFactura, String numeroFactura, String formaPago,
+                                 String bancoPago, Long chequeId) {
         MovimientoCliente movimiento = obtenerMovimientoDelCliente(clienteId, usuarioId, movimientoId);
         validarTipoYMonto(tipo, monto);
+        Cheque cheque = validarFormaPago(tipo, usuarioId, formaPago, bancoPago, chequeId, movimiento.getChequeId());
         movimiento.setTipo(tipo);
         movimiento.setMonto(monto);
         movimiento.setComprobante(crearComprobante(tipo, tipoFactura, numeroFactura));
+        movimiento.setFormaPago(esCobro(tipo) ? formaPago : null);
+        movimiento.setBancoPago("transferencia".equals(formaPago) ? bancoPago.trim() : null);
+        movimiento.setChequeId(cheque == null ? null : cheque.getId());
+        if (cheque != null) {
+            marcarChequeComoEntregado(cheque);
+            chequeRepository.save(cheque);
+        }
         recalcularSaldos(clienteId, usuarioId);
     }
 
@@ -147,6 +172,36 @@ public class ClienteService {
 
     private void validarMonto(BigDecimal monto) {
         if (monto == null || monto.signum() <= 0) throw new IllegalArgumentException("El monto debe ser mayor a cero.");
+    }
+
+    private Cheque validarFormaPago(String tipo, Long usuarioId, String formaPago, String bancoPago, Long chequeId,
+                                    Long chequeActualId) {
+        if (!esCobro(tipo)) return null;
+        if (!"efectivo".equals(formaPago) && !"transferencia".equals(formaPago) && !"cheque".equals(formaPago)) {
+            throw new IllegalArgumentException("Seleccioná una forma de pago válida.");
+        }
+        if ("transferencia".equals(formaPago) && (bancoPago == null || bancoPago.isBlank())) {
+            throw new IllegalArgumentException("Indicá el banco de la transferencia.");
+        }
+        if (!"cheque".equals(formaPago)) return null;
+        if (chequeId == null) throw new IllegalArgumentException("Seleccioná un cheque.");
+
+        Cheque cheque = chequeRepository.findByIdAndUsuarioId(chequeId, usuarioId).orElseThrow();
+        boolean esChequeActual = chequeId.equals(chequeActualId);
+        if (cheque.getEstado() != TipoEstado.DISPONIBLE && !esChequeActual) {
+            throw new IllegalArgumentException("El cheque seleccionado no está disponible.");
+        }
+        return cheque;
+    }
+
+    private void marcarChequeComoEntregado(Cheque cheque) {
+        cheque.setEstado(cheque.getTipoCheque() == TipoCheque.PROPIO
+                ? TipoEstado.ENTREGADO
+                : TipoEstado.ENDOSADO);
+    }
+
+    private boolean esCobro(String tipo) {
+        return "cobro-parcial".equals(tipo) || "cobro-total".equals(tipo);
     }
 
     private String crearComprobante(String tipo, String tipoFactura, String numeroFactura) {

@@ -212,9 +212,7 @@ public class ProveedorController {
 
     private List<Cheque> chequesDisponibles(Long usuarioId) {
         return chequeRepository.findByUsuarioId(usuarioId).stream()
-                .filter(cheque -> cheque.getEstado() != TipoEstado.VENCIDO)
-                .filter(cheque -> cheque.getEstado() != TipoEstado.COBRADO)
-                .filter(cheque -> cheque.getEstado() != TipoEstado.ANULADO)
+                .filter(cheque -> cheque.getEstado() == TipoEstado.DISPONIBLE)
                 .toList();
     }
 }

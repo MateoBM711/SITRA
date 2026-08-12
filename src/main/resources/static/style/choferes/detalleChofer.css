@@ -170,6 +170,20 @@
     color: var(--color-outline);
 }
 
+.badge--warning {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.badge--danger {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+.detalle-item dd .badge {
+    margin-left: var(--space-xs);
+}
+
 /* ── Grilla de secciones del detalle ─────────────────────────── */
 .detalle-grid {
     display: grid;

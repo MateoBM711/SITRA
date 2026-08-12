@@ -163,7 +163,7 @@
                         </thead>
                         <tbody id="historial-movimientos-body">
                         <tr th:each="movimiento : ${movimientos}"
-                            th:attr="data-movimiento-id=${movimiento.id},data-tipo=${movimiento.tipo},data-monto=${movimiento.monto},data-comprobante=${movimiento.comprobante}">
+                            th:attr="data-movimiento-id=${movimiento.id},data-tipo=${movimiento.tipo},data-monto=${movimiento.monto},data-comprobante=${movimiento.comprobante},data-forma-pago=${movimiento.formaPago},data-banco-pago=${movimiento.bancoPago},data-cheque-id=${movimiento.chequeId}">
                             <td th:text="${movimiento.fechaFormateada}">12/07/2026</td>
                             <td><span class="movimiento-tipo" th:classappend="${movimiento.tipoClase}"
                                       th:text="${movimiento.tipoDescripcion}">Factura de venta</span></td>
@@ -213,8 +213,8 @@
             <fieldset>
                 <legend>Tipo de movimiento</legend>
                 <div class="form-tipo-movimiento">
-                <label class="modal-radio"><input type="radio" name="tipoMovimiento" value="cobro-parcial" checked> Cobro parcial</label>
-                <label class="modal-radio"><input type="radio" name="tipoMovimiento" value="factura-venta"> Factura de venta</label>
+                    <label class="modal-radio"><input type="radio" name="tipoMovimiento" value="factura-venta"> Factura de venta</label>
+                    <label class="modal-radio"><input type="radio" name="tipoMovimiento" value="cobro-parcial" checked> Cobro parcial</label>
                 <label class="modal-radio"><input type="radio" name="tipoMovimiento" value="cobro-total"> Cobro total</label>
                 </div>
             </fieldset>
@@ -222,6 +222,7 @@
                 <span>Monto</span>
                 <input id="monto-movimiento" name="monto" type="text" inputmode="decimal" autocomplete="off" placeholder="$ 0,00" required>
             </label>
+            <p class="modal-deuda">Deuda actual del cliente: <strong id="deuda-cliente-movimiento">$ 0,00</strong></p>
             <p id="ayuda-monto" class="modal-form__ayuda">El monto debe ser un número decimal positivo.</p>
             <div id="datos-factura" class="modal-factura" aria-hidden="false">
                 <label class="modal-campo" for="tipo-factura">
@@ -234,12 +235,62 @@
                 </label>
                 <label class="modal-campo" for="numero-factura">
                     <span>Número de factura <small>(opcional)</small></span>
-                    <input id="numero-factura" name="numeroFactura" type="text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="00002-00000000">
+                    <input id="numero-factura" name="numeroFactura" type="text" inputmode="numeric" autocomplete="off" maxlength="14" value="00002-" placeholder="00002-00000000">
                 </label>
             </div>
+            <fieldset id="datos-pago-cliente">
+                <legend>Forma de pago</legend>
+                <div class="form-tipo-movimiento">
+                    <label class="modal-radio"><input type="radio" name="formaPagoCliente" value="efectivo" checked> Efectivo</label>
+                    <label class="modal-radio"><input type="radio" name="formaPagoCliente" value="transferencia"> Transferencia</label>
+                    <label class="modal-radio"><input type="radio" name="formaPagoCliente" value="cheque"> Cheque</label>
+                </div>
+                <label id="banco-pago-cliente-contenedor" class="modal-campo" for="banco-pago-cliente" hidden>
+                    <span>Banco</span>
+                    <input id="banco-pago-cliente" type="text" autocomplete="off" placeholder="Banco Nación">
+                </label>
+                <label id="cheque-pago-cliente-contenedor" class="modal-campo" for="cheque-pago-cliente" hidden>
+                    <span>Cheque</span>
+                    <select id="cheque-pago-cliente">
+                        <option value="">Seleccioná un cheque</option>
+                        <option th:each="cheque : ${chequesDisponibles}" th:value="${cheque.id}" th:attr="data-importe=${cheque.importe}"
+                                th:text="${cheque.numero + ' — ' + cheque.banco + ' — $ ' + #numbers.formatDecimal(cheque.importe, 1, 'POINT', 2, 'COMMA')}">00000001 — Banco — $ 0,00</option>
+                    </select>
+                    <button id="abrir-modal-nuevo-cheque" type="button" class="btn btn--outline btn--nuevo-cheque">+ Nuevo Cheque</button>
+                </label>
+            </fieldset>
             <div class="modal-form__acciones">
                 <button id="cancelar-modal" type="button" class="btn btn--outline">Cancelar</button>
                 <button id="guardar-movimiento" type="submit" class="btn btn--primary">Registrar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="modal-nuevo-cheque" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-nuevo-cheque-titulo">
+    <div class="modal-dialog modal-dialog--cheque">
+        <div class="modal-dialog__encabezado">
+            <div>
+                <p class="modal-dialog__eyebrow">Cheques</p>
+                <h2 id="modal-nuevo-cheque-titulo">Nuevo Cheque</h2>
+            </div>
+            <button id="cerrar-modal-nuevo-cheque" type="button" class="modal-dialog__cerrar" aria-label="Cerrar">&times;</button>
+        </div>
+        <form id="form-nuevo-cheque" class="modal-form">
+            <div class="modal-cheque-grid">
+                <label class="modal-campo" for="nuevo-cheque-numero"><span>Número</span><input id="nuevo-cheque-numero" type="text" inputmode="numeric" maxlength="8" pattern="[0-9]{1,8}" required></label>
+                <label class="modal-campo" for="nuevo-cheque-tipo"><span>Tipo de cheque</span><select id="nuevo-cheque-tipo" required><option value="TERCERO" selected>Tercero</option><option value="PROPIO">Propio</option></select></label>
+                <label class="modal-campo" for="nuevo-cheque-banco"><span>Banco</span><input id="nuevo-cheque-banco" type="text" maxlength="100" required></label>
+                <label class="modal-campo" for="nuevo-cheque-importe"><span>Importe</span><input id="nuevo-cheque-importe" type="text" inputmode="decimal" placeholder="$ 0,00" required></label>
+                <label class="modal-campo" for="nuevo-cheque-emision"><span>Fecha de emisión</span><input id="nuevo-cheque-emision" type="date" required></label>
+                <label class="modal-campo" for="nuevo-cheque-vencimiento"><span>Fecha de vencimiento</span><input id="nuevo-cheque-vencimiento" type="date" required></label>
+                <label class="modal-campo" for="nuevo-cheque-librador"><span>Librador </span><input id="nuevo-cheque-librador" type="text" maxlength="100"></label>
+                <label class="modal-campo" for="nuevo-cheque-beneficiario"><span>Beneficiario </span><input id="nuevo-cheque-beneficiario" type="text" maxlength="100"></label>
+            </div>
+            <p id="ayuda-nuevo-cheque" class="modal-form__ayuda">El cheque se registrará como disponible.</p>
+            <div class="modal-form__acciones">
+                <button id="cancelar-modal-nuevo-cheque" type="button" class="btn btn--outline">Cancelar</button>
+                <button type="submit" class="btn btn--primary">Agregar cheque</button>
             </div>
         </form>
     </div>

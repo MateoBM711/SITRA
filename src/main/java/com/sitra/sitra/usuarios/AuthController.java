@@ -22,13 +22,13 @@ public class AuthController {
 
     @GetMapping("/login")
     public String mostrarLogin(HttpSession session) {
-        return session.getAttribute(USUARIO_SESION) == null ? "auth/login" : "redirect:/clientes";
+        return session.getAttribute(USUARIO_SESION) == null ? "auth/login" : "redirect:/dashboard";
     }
 
     @GetMapping("/registro")
     public String mostrarRegistro(HttpSession session, Model model) {
         if (session.getAttribute(USUARIO_SESION) != null) {
-            return "redirect:/clientes";
+            return "redirect:/dashboard";
         }
 
         model.addAttribute("usuario", new Usuario());
@@ -61,7 +61,7 @@ public class AuthController {
                     HttpSession session = request.getSession();
                     request.changeSessionId();
                     session.setAttribute(USUARIO_SESION, usuario);
-                    return "redirect:/clientes";
+                    return "redirect:/dashboard";
                 })
                 .orElseGet(() -> {
                     redirectAttributes.addFlashAttribute("error", "Usuario o contraseña incorrectos.");

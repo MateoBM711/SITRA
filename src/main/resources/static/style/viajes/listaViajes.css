@@ -377,6 +377,40 @@
     color: var(--color-error);
 }
 
+.viajes-lista .action-btn--reactivate {
+    color: #166534;
+    border-color: #bbf7d0;
+}
+
+.viajes-lista .action-btn--reactivate:hover {
+    background-color: #dcfce7;
+    border-color: #166534;
+    color: #166534;
+}
+
+/* Los viajes dados de baja lógica se mantienen visibles, pero atenuados. */
+.viajes-lista .data-table tbody tr.fila-inactiva td,
+.viajes-lista .data-table tbody tr.fila-inactiva:hover td {
+    background-color: #f1f3f5;
+    color: #6b7280;
+}
+
+.viajes-lista .data-table tbody tr.fila-inactiva .cell-primary,
+.viajes-lista .data-table tbody tr.fila-inactiva .viaje-cell-link,
+.viajes-lista .data-table tbody tr.fila-inactiva .action-btn {
+    color: #6b7280;
+}
+
+.viajes-lista .data-table tbody tr.fila-inactiva .action-btn--reactivate {
+    color: #166534;
+}
+
+.viajes-lista .data-table tbody tr.fila-inactiva .action-btn--reactivate:hover {
+    background-color: #dcfce7;
+    border-color: #166534;
+    color: #166534;
+}
+
 /* ── Estado vacío ────────────────────────────────────────────── */
 .table-empty td {
     padding: var(--space-xl);

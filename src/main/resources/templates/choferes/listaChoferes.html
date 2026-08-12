@@ -129,6 +129,11 @@
                                   th:text="${item.activo} ? 'Activo' : 'Inactivo'">Activo</span>
                         </td>
                         <td class="chofer-col-alerta">
+                            <span th:if="${item.carnetVencido}"
+                                  class="badge badge--danger"
+                                  th:title="|El carnet venció el ${#temporals.format(item.vencimientoCarnet, 'dd/MM/yyyy')}|">
+                                Carnet vencido
+                            </span>
                             <span th:if="${item.carnetProximoAVencer}"
                                   class="badge badge--warning"
                                   th:title="|El carnet vence el ${#temporals.format(item.vencimientoCarnet, 'dd/MM/yyyy')}|">

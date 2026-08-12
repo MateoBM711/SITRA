@@ -70,7 +70,7 @@
         <label for="tipoAfip">Tipo de Responsabilidad AFIP<span class="form-required">*</span></label>
         <select id="tipoAfip" th:field="*{tipoAfip}" class="form-control" required>
             <option value="">Seleccione una opción</option>
-            <option th:each="tipo : ${T(com.sitra.sitra.model.TipoResponsabilidadAfip).values()}"
+            <option th:each="tipo : ${T(com.sitra.sitra.clientes.TipoResponsabilidadAfip).values()}"
                     th:value="${tipo.name()}"
                     th:text="${tipo.descripcion}">
             </option>

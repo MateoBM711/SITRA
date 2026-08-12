@@ -57,7 +57,7 @@
                                type="text"
                                th:field="*{nombre}"
                                class="form-input"
-                               placeholder="Juan Pérez"
+                               placeholder="Ingrese el nombre completo"
                                required
                                maxlength="50" />
                     </div>
@@ -71,7 +71,7 @@
                                type="text"
                                th:field="*{dni}"
                                class="form-input"
-                               placeholder="30123456"
+                               placeholder="Ingrese el DNI"
                                required
                                maxlength="10" />
                         <p class="form-error" th:if="${#fields.hasErrors('dni')}" th:errors="*{dni}"></p>
@@ -82,7 +82,8 @@
                         <label for="vencimientoCarnet" class="form-label">Vencimiento del carnet</label>
                         <input id="vencimientoCarnet"
                                type="date"
-                               th:field="*{vencimientoCarnet}"
+                               name="vencimientoCarnet"
+                               th:value="${chofer.vencimientoCarnet != null ? #temporals.format(chofer.vencimientoCarnet, 'yyyy-MM-dd') : ''}"
                                class="form-input" />
                     </div>
 
@@ -92,7 +93,7 @@
                                type="tel"
                                th:field="*{telefono}"
                                class="form-input"
-                               placeholder="+54 11 1234-5678" />
+                               placeholder="Ingrese el numero de teléfono" />
                     </div>
 
                     <!-- Domicilio -->
@@ -102,7 +103,7 @@
                                type="text"
                                th:field="*{domicilio}"
                                class="form-input"
-                               placeholder="Calle 123" />
+                               placeholder="Ingrese el domicilio" />
                     </div>
 
                 </div>

@@ -138,7 +138,9 @@
                     </tr>
 
                     <!-- Iteración sobre la lista -->
-                    <tr th:each="item : ${viajes}" th:id="'fila-' + ${item.id}">
+                    <tr th:each="item : ${viajes}"
+                        th:id="'fila-' + ${item.id}"
+                        th:classappend="${!item.activo} ? 'fila-inactiva' : ''">
                         <td class="viaje-col-fecha"
                             th:text="${#temporals.format(item.fecha, 'dd/MM/yyyy')}">01/01/2026</td>
                         <td class="viaje-col-recorrido">
@@ -214,6 +216,28 @@
                                             <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
                                         </svg>
                                         <span class="sr-only">Borrar</span>
+                                    </button>
+                                </form>
+                                <!-- Reactivar: solo disponible para viajes inactivos -->
+                                <form th:if="${!item.activo}"
+                                      th:action="@{/viajes/reactivar/{id}(id=${item.id})}"
+                                      method="post">
+                                    <th:block th:if="${_csrf != null}">
+                                        <input type="hidden"
+                                               th:name="${_csrf.parameterName}"
+                                               th:value="${_csrf.token}" />
+                                    </th:block>
+                                    <button type="submit"
+                                            class="action-btn action-btn--reactivate"
+                                            title="Reactivar viaje">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15"
+                                             viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                             stroke-width="2" stroke-linecap="round"
+                                             stroke-linejoin="round" aria-hidden="true">
+                                            <path d="M20 11a8.1 8.1 0 0 0-15.5-2M4 5v4h4"/>
+                                            <path d="M4 13a8.1 8.1 0 0 0 15.5 2M20 19v-4h-4"/>
+                                        </svg>
+                                        <span class="sr-only">Reactivar</span>
                                     </button>
                                 </form>
                             </div>

@@ -96,6 +96,14 @@
                             <dt>CUIT</dt>
                             <dd th:text="${viaje.cliente != null ? viaje.cliente.cuit : '-'}">-</dd>
                         </div>
+                        <div class="detalle-item">
+                            <dt>Teléfono</dt>
+                            <dd th:text="${viaje.cliente != null ? (viaje.cliente.telefono ?: '-') : '-'}">-</dd>
+                        </div>
+                        <div class="detalle-item">
+                            <dt>Email</dt>
+                            <dd th:text="${viaje.cliente != null ? (viaje.cliente.email ?: '-') : '-'}">-</dd>
+                        </div>
                     </dl>
                 </section>
 
@@ -145,6 +153,10 @@
                         <div class="detalle-item">
                             <dt>Consumo de combustible</dt>
                             <dd th:text="${viaje.consumoCombustible != null ? #numbers.formatDecimal(viaje.consumoCombustible, 1, 2) + ' L/100 km' : '-'}">-</dd>
+                        </div>
+                        <div class="detalle-item">
+                            <dt>Gasto total en combustible</dt>
+                            <dd th:text="${viaje.gastoCombustible != null ? @viajeService.formatearIngresoBruto(viaje.gastoCombustible) : '-'}">-</dd>
                         </div>
                         <div class="detalle-item">
                             <dt>Pago al chofer</dt>

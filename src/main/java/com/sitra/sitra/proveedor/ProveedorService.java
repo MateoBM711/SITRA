@@ -1,6 +1,7 @@
 package com.sitra.sitra.proveedor;
 
 import com.sitra.sitra.cheques.Cheque;
+import com.sitra.sitra.cheques.TipoCheque;
 import com.sitra.sitra.cheques.TipoEstado;
 import com.sitra.sitra.cheques.ChequeRepository;
 import org.springframework.transaction.annotation.Transactional;
@@ -75,7 +76,7 @@ public class ProveedorService {
         movimiento.setBancoPago("transferencia".equals(formaPago) ? bancoPago.trim() : null);
         movimiento.setChequeId(cheque == null ? null : cheque.getId());
         if (cheque != null) {
-            cheque.setEstado(TipoEstado.COBRADO);
+            marcarChequeComoEntregado(cheque);
             chequeRepository.save(cheque);
         }
         return movimientoProveedorRepository.save(movimiento);
@@ -95,7 +96,7 @@ public class ProveedorService {
         movimiento.setBancoPago("transferencia".equals(formaPago) ? bancoPago.trim() : null);
         movimiento.setChequeId(cheque == null ? null : cheque.getId());
         if (cheque != null) {
-            cheque.setEstado(TipoEstado.COBRADO);
+            marcarChequeComoEntregado(cheque);
             chequeRepository.save(cheque);
         }
         recalcularSaldos(cuit, usuarioId);
@@ -163,11 +164,16 @@ public class ProveedorService {
 
         Cheque cheque = chequeRepository.findByIdAndUsuarioId(chequeId, usuarioId).orElseThrow();
         boolean esChequeActual = chequeId.equals(chequeActualId);
-        if (cheque.getEstado() == TipoEstado.VENCIDO || cheque.getEstado() == TipoEstado.ANULADO
-                || (cheque.getEstado() == TipoEstado.COBRADO && !esChequeActual)) {
+        if (cheque.getEstado() != TipoEstado.DISPONIBLE && !esChequeActual) {
             throw new IllegalArgumentException("El cheque seleccionado no está disponible.");
         }
         return cheque;
+    }
+
+    private void marcarChequeComoEntregado(Cheque cheque) {
+        cheque.setEstado(cheque.getTipoCheque() == TipoCheque.PROPIO
+                ? TipoEstado.ENTREGADO
+                : TipoEstado.ENDOSADO);
     }
 
     private boolean esPago(String tipo) {

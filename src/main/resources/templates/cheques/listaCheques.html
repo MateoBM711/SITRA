@@ -124,24 +124,11 @@
                             th:text="${item.importe != null ? '$ ' + #numbers.formatDecimal(item.importe, 1, 'POINT', 2, 'COMMA') : '-'}">$ 0,00</td>
                         <td class="cheque-col-estado">
                             <span class="badge"
-                                  th:classappend="${item.estado != null and item.estado.name() == 'ANULADO'} ? 'badge--inactive' : 'badge--active'"
+                                  th:classappend="${item.estado != null and item.estado.name() == 'DISPONIBLE'} ? 'badge--active' : (${item.estado != null and (item.estado.name() == 'VENCIDO' or item.estado.name() == 'ANULADO')} ? 'badge--danger' : 'badge--inactive')"
                                   th:text="${item.estado}">Estado</span>
                         </td>
                         <td class="cheque-col-acciones">
                             <div class="action-group">
-                                <!-- Ver detalle -->
-                                <a th:href="@{/cheques/detalle/{id}(id=${item.id})}"
-                                   class="action-btn action-btn--view"
-                                   th:title="'Ver detalle del cheque ' + ${item.numero}">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15"
-                                         viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                         stroke-width="2" stroke-linecap="round"
-                                         stroke-linejoin="round" aria-hidden="true">
-                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
-                                        <circle cx="12" cy="12" r="3"/>
-                                    </svg>
-                                    <span class="sr-only">Ver</span>
-                                </a>
                                 <!-- Editar -->
                                 <a th:href="@{/cheques/editar/{id}(id=${item.id})}"
                                    class="action-btn action-btn--edit"

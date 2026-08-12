@@ -135,6 +135,7 @@
                             <option value="">Seleccione un camión</option>
                             <option th:each="cam : ${camiones}"
                                     th:value="${cam.id}"
+                                    th:attr="data-chofer-id=${cam.chofer != null ? cam.chofer.id : ''}"
                                     th:text="${cam.patente}">
                             </option>
                         </select>

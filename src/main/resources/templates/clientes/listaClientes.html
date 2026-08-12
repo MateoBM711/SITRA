@@ -230,7 +230,7 @@
                 <datalist id="clientes-movimiento">
                     <option th:each="item : ${clientes}"
                             th:value="${item.razonSocial + ' — ' + item.cuit}"
-                            th:attr="data-cliente-id=${item.id}"></option>
+                            th:attr="data-cliente-id=${item.id},data-cliente-saldo=${item.saldoActual}"></option>
                 </datalist>
                 <input id="cliente-movimiento-id" type="hidden">
             </label>
@@ -242,10 +242,32 @@
                     <label><input type="radio" name="tipoMovimientoLista" value="cobro-total"> Cobro total</label>
                 </div>
             </fieldset>
+            <fieldset id="datos-pago-lista">
+                <legend>Forma de pago</legend>
+                <div class="modal-movimiento-lista__types">
+                    <label><input type="radio" name="formaPagoLista" value="efectivo" checked> Efectivo</label>
+                    <label><input type="radio" name="formaPagoLista" value="transferencia"> Transferencia</label>
+                    <label><input type="radio" name="formaPagoLista" value="cheque"> Cheque</label>
+                </div>
+                <label id="banco-pago-lista-contenedor" class="modal-movimiento-lista__field" for="banco-pago-lista" hidden>
+                    <span>Banco</span>
+                    <input id="banco-pago-lista" type="text" autocomplete="off" placeholder="Banco Nación">
+                </label>
+                <label id="cheque-pago-lista-contenedor" class="modal-movimiento-lista__field" for="cheque-pago-lista" hidden>
+                    <span>Cheque</span>
+                    <select id="cheque-pago-lista">
+                        <option value="">Seleccioná un cheque</option>
+                        <option th:each="cheque : ${chequesDisponibles}" th:value="${cheque.id}" th:attr="data-importe=${cheque.importe}"
+                                th:text="${cheque.numero + ' — ' + cheque.banco + ' — $ ' + #numbers.formatDecimal(cheque.importe, 1, 'POINT', 2, 'COMMA')}">00000001 — Banco — $ 0,00</option>
+                    </select>
+                    <button id="abrir-modal-nuevo-cheque-lista" type="button" class="btn btn--ghost btn--nuevo-cheque">+ Nuevo Cheque</button>
+                </label>
+            </fieldset>
             <label class="modal-movimiento-lista__field" for="monto-movimiento-lista">
                 <span>Monto</span>
                 <input id="monto-movimiento-lista" type="text" inputmode="decimal" autocomplete="off" placeholder="$ 0,00" required>
             </label>
+            <p id="deuda-cliente-movimiento-lista" class="modal-movimiento-lista__debt" hidden>Deuda actual del cliente: <strong>$ 0,00</strong></p>
             <p id="ayuda-movimiento-lista" class="modal-movimiento-lista__help"></p>
             <div id="datos-factura-lista" class="modal-movimiento-lista__invoice">
                 <label class="modal-movimiento-lista__field" for="tipo-factura-lista">
@@ -258,12 +280,41 @@
                 </label>
                 <label class="modal-movimiento-lista__field" for="numero-factura-lista">
                     <span>Número de factura <small>(opcional)</small></span>
-                    <input id="numero-factura-lista" type="text" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="00002-00000000">
+                    <input id="numero-factura-lista" type="text" inputmode="numeric" autocomplete="off" maxlength="14" value="00002-" placeholder="00002-00000000">
                 </label>
             </div>
             <div class="modal-movimiento-lista__actions">
                 <button id="cancelar-modal-movimiento" type="button" class="btn btn--ghost">Cancelar</button>
                 <button type="submit" class="btn btn--primary">Registrar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="modal-nuevo-cheque-lista" class="modal-movimiento-lista modal-movimiento-lista--cheque" role="dialog" aria-modal="true" aria-labelledby="modal-nuevo-cheque-lista-titulo" hidden>
+    <div class="modal-movimiento-lista__dialog">
+        <div class="modal-movimiento-lista__header">
+            <div>
+                <p class="modal-movimiento-lista__eyebrow">Cheques</p>
+                <h2 id="modal-nuevo-cheque-lista-titulo">Nuevo cheque</h2>
+            </div>
+            <button id="cerrar-modal-nuevo-cheque-lista" type="button" class="modal-movimiento-lista__close" aria-label="Cerrar">&times;</button>
+        </div>
+        <form id="form-nuevo-cheque-lista" class="modal-movimiento-lista__form">
+            <div class="modal-nuevo-cheque__grid">
+                <label class="modal-movimiento-lista__field" for="nuevo-cheque-lista-numero"><span>Número</span><input id="nuevo-cheque-lista-numero" type="text" inputmode="numeric" maxlength="8" pattern="[0-9]{1,8}" required></label>
+                <label class="modal-movimiento-lista__field" for="nuevo-cheque-lista-tipo"><span>Tipo de cheque</span><select id="nuevo-cheque-lista-tipo" required><option value="TERCERO" selected>Tercero</option><option value="PROPIO">Propio</option></select></label>
+                <label class="modal-movimiento-lista__field" for="nuevo-cheque-lista-banco"><span>Banco</span><input id="nuevo-cheque-lista-banco" type="text" maxlength="100" required></label>
+                <label class="modal-movimiento-lista__field" for="nuevo-cheque-lista-importe"><span>Importe</span><input id="nuevo-cheque-lista-importe" type="text" inputmode="decimal" placeholder="$ 0,00" required></label>
+                <label class="modal-movimiento-lista__field" for="nuevo-cheque-lista-emision"><span>Fecha de emisión</span><input id="nuevo-cheque-lista-emision" type="date" required></label>
+                <label class="modal-movimiento-lista__field" for="nuevo-cheque-lista-vencimiento"><span>Fecha de vencimiento</span><input id="nuevo-cheque-lista-vencimiento" type="date" required></label>
+                <label class="modal-movimiento-lista__field" for="nuevo-cheque-lista-librador"><span>Librador <small>(opcional)</small></span><input id="nuevo-cheque-lista-librador" type="text" maxlength="100"></label>
+                <label class="modal-movimiento-lista__field" for="nuevo-cheque-lista-beneficiario"><span>Beneficiario <small>(opcional)</small></span><input id="nuevo-cheque-lista-beneficiario" type="text" maxlength="100"></label>
+            </div>
+            <p id="ayuda-nuevo-cheque-lista" class="modal-movimiento-lista__help">El cheque se registrará como disponible.</p>
+            <div class="modal-movimiento-lista__actions">
+                <button id="cancelar-modal-nuevo-cheque-lista" type="button" class="btn btn--ghost">Cancelar</button>
+                <button type="submit" class="btn btn--primary">Agregar cheque</button>
             </div>
         </form>
     </div>

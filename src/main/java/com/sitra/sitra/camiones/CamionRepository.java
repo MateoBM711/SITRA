@@ -11,6 +11,7 @@ public interface CamionRepository extends JpaRepository<Camion, Long> {
     List<Camion> findAllByUsuarioIdOrderByActivoDescPatenteAsc(Long usuarioId);
     List<Camion> findAllByUsuarioIdIsNull();
     Optional<Camion> findByIdAndUsuarioId(Long id, Long usuarioId);
+    Optional<Camion> findByIdAndUsuarioIdAndChoferId(Long id, Long usuarioId, Long choferId);
     boolean existsByPatenteAndUsuarioId(String patente, Long usuarioId);
     boolean existsByPatenteAndUsuarioIdAndIdNot(String patente, Long usuarioId, Long id);
     boolean existsByChoferIdAndUsuarioId(Long choferId, Long usuarioId);

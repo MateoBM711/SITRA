@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body class="sitra-layout">
+<nav th:replace="~{fragments/layout :: sidebar}"></nav>
+
+<div class="sitra-main">
+    <main class="sitra-content dashboard" id="main-content">
+        <div class="banner-container">
+            <div class="page-banner">
+                <div class="page-banner__text">
+                    <h2 class="page-banner__title">Dashboard</h2>
+                    <p class="page-banner__subtitle">Resumen financiero y alertas operativas de la flota.</p>
+                </div>
+            </div>
+        </div>
+
+        <section class="dashboard__metrics" aria-label="Indicadores financieros">
+            <article class="dashboard-card dashboard-card--financial">
+                <div class="dashboard-card__header">
+                    <span class="dashboard-card__label">Saldo clientes</span>
+               </div>
+                <strong class="dashboard-card__value"
+                        th:classappend="${dashboard.saldoClientes > 0} ? ' dashboard-card__value--danger' : ''"
+                        th:text="${'$ ' + #numbers.formatDecimal(dashboard.saldoClientes, 1, 'POINT', 2, 'COMMA')}">$ 0,00</strong>
+                <a th:href="@{/clientes}" class="dashboard-card__link">Ver detalle</a>
+            </article>
+
+            <article class="dashboard-card dashboard-card--financial">
+                <div class="dashboard-card__header">
+                    <span class="dashboard-card__label">Saldo proveedores</span>
+                </div>
+                <strong class="dashboard-card__value"
+                        th:classappend="${dashboard.saldoProveedores < 0} ? ' dashboard-card__value--danger' : ''"
+                        th:text="${'$ ' + #numbers.formatDecimal(dashboard.saldoProveedores, 1, 'POINT', 2, 'COMMA')}">$ 0,00</strong>
+                <a th:href="@{/proveedores}" class="dashboard-card__link">Ver detalle</a>
+            </article>
+
+            <article class="dashboard-card dashboard-card--cheques">
+                <div class="dashboard-card__header">
+                    <span class="dashboard-card__label">Cheques disponibles</span>
+                </div>
+                <strong class="dashboard-card__value"
+                        th:classappend="${dashboard.montoDisponibleCheques > 0} ? ' dashboard-card__value--success' : ''"
+                        th:text="${'$ ' + #numbers.formatDecimal(dashboard.montoDisponibleCheques, 1, 'POINT', 2, 'COMMA')}">$ 0,00</strong>
+                <a th:href="@{/cheques}" class="dashboard-card__link">Ver detalle</a>
+            </article>
+
+            <article class="dashboard-card dashboard-card--alerts">
+                <div class="dashboard-card__header">
+                    <span class="dashboard-card__icon dashboard-card__icon--red"
+                          th:if="${not #lists.isEmpty(dashboard.camionesConDocumentosVencidos) or not #lists.isEmpty(dashboard.choferesConCarnetVencido)}">!</span>
+                    <span class="dashboard-card__icon dashboard-card__icon--yellow"
+                          th:if="${#lists.isEmpty(dashboard.camionesConDocumentosVencidos) and #lists.isEmpty(dashboard.choferesConCarnetVencido) and (not #lists.isEmpty(dashboard.camionesConDocumentosProximosAVencer) or not #lists.isEmpty(dashboard.choferesConCarnetProximoAVencer))}">!</span>
+                    <span class="dashboard-card__label">Próximos vencimientos</span>
+                    <span class="dashboard-card__badge" th:text="${#lists.size(dashboard.camionesConDocumentosVencidos) + #lists.size(dashboard.choferesConCarnetVencido) + #lists.size(dashboard.camionesConDocumentosProximosAVencer) + #lists.size(dashboard.choferesConCarnetProximoAVencer) + ' alertas'}">0 alertas</span>
+                </div>
+
+                <div class="dashboard-alert-list" th:if="${not #lists.isEmpty(dashboard.camionesConDocumentosVencidos) or not #lists.isEmpty(dashboard.choferesConCarnetVencido) or not #lists.isEmpty(dashboard.camionesConDocumentosProximosAVencer) or not #lists.isEmpty(dashboard.choferesConCarnetProximoAVencer)}">
+                    <div class="dashboard-alert-row dashboard-alert-row--danger" th:each="alerta : ${dashboard.camionesConDocumentosVencidos}">
+                        <a class="dashboard-alert-row__subject" th:href="@{/camiones/detalle/{id}(id=${alerta.camionId})}" th:text="${alerta.patente}">AA 123 BB</a>
+                        <div class="dashboard-alert-row__details">
+                            <p th:each="documento : ${alerta.documentos}">
+                                <strong th:text="${documento.tipo}">VTV</strong>
+                                <span th:text="${' vence el ' + #temporals.format(documento.fechaVencimiento, 'dd/MM/yyyy')}"> vence el 01/01/2026</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-alert-row dashboard-alert-row--danger" th:each="alerta : ${dashboard.choferesConCarnetVencido}">
+                        <a class="dashboard-alert-row__subject" th:href="@{/choferes/detalle/{id}(id=${alerta.choferId})}" th:text="${alerta.nombre}">Chofer</a>
+                        <p class="dashboard-alert-row__details">
+                            <strong>Carnet</strong>
+                            <span th:text="${' vencido el ' + #temporals.format(alerta.fechaVencimiento, 'dd/MM/yyyy')}"> vencido el 01/01/2026</span>
+                        </p>
+                    </div>
+
+                    <div class="dashboard-alert-row dashboard-alert-row--warning" th:each="alerta : ${dashboard.camionesConDocumentosProximosAVencer}">
+                        <a class="dashboard-alert-row__subject" th:href="@{/camiones/detalle/{id}(id=${alerta.camionId})}" th:text="${alerta.patente}">AA 123 BB</a>
+                        <div class="dashboard-alert-row__details">
+                            <p th:each="documento : ${alerta.documentos}">
+                                <strong th:text="${documento.tipo}">VTV</strong>
+                                <span th:text="${' vence el ' + #temporals.format(documento.fechaVencimiento, 'dd/MM/yyyy')}"> vence el 01/01/2026</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-alert-row dashboard-alert-row--warning" th:each="alerta : ${dashboard.choferesConCarnetProximoAVencer}">
+                        <a class="dashboard-alert-row__subject" th:href="@{/choferes/detalle/{id}(id=${alerta.choferId})}" th:text="${alerta.nombre}">Chofer</a>
+                        <p class="dashboard-alert-row__details">
+                            <strong>Carnet</strong>
+                            <span th:text="${' vence el ' + #temporals.format(alerta.fechaVencimiento, 'dd/MM/yyyy')}"> vence el 01/01/2026</span>
+                        </p>
+                    </div>
+                </div>
+            </article>
+        </section>
+    </main>
+</div>
+
+<th:block th:replace="~{fragments/layout :: scripts}"></th:block>
+</body>
+</html>

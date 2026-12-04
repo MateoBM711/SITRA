@@ -165,6 +165,10 @@ public class ProveedorController {
             proveedorActual.setEmail(proveedor.getEmail());
             proveedorActual.setSaldoLimite(proveedor.getSaldoLimite());
             if (!cuitOriginal.equals(proveedor.getCuit())) {
+                List<MovimientoProveedor> movimientos = movimientoProveedorRepository
+                        .findByProveedorCuitAndUsuarioIdOrderByFechaAscIdAsc(cuitOriginal, usuarioId);
+                movimientos.forEach(movimiento -> movimiento.setProveedorCuit(proveedor.getCuit()));
+                movimientoProveedorRepository.saveAll(movimientos);
                 proveedorRepository.delete(proveedorActual);
                 proveedorRepository.save(proveedor);
             } else {

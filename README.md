@@ -87,6 +87,8 @@ Las credenciales de administración se configuran mediante las variables de ento
 
 ## Ejecutar las pruebas
 
+La suite cubre el arranque de la aplicación, validaciones de cheques, alertas de vencimiento, documentos, cuenta corriente de clientes y proveedores, liberación de cheques e historial de proveedores al cambiar el CUIT.
+
 En Windows:
 
 ```powershell

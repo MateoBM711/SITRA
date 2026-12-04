@@ -5,23 +5,26 @@ import com.sitra.sitra.cheques.TipoCheque;
 import com.sitra.sitra.cheques.TipoEstado;
 import com.sitra.sitra.cheques.ChequeRepository;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
+import java.util.List;
 
 @Service
 public class ProveedorService {
-    @Autowired
-    private ProveedorRepository proveedorRepository;
+    private final ProveedorRepository proveedorRepository;
+    private final MovimientoProveedorRepository movimientoProveedorRepository;
+    private final ChequeRepository chequeRepository;
 
-    @Autowired
-    private MovimientoProveedorRepository movimientoProveedorRepository;
-
-    @Autowired
-    private ChequeRepository chequeRepository;
+    public ProveedorService(ProveedorRepository proveedorRepository,
+                            MovimientoProveedorRepository movimientoProveedorRepository,
+                            ChequeRepository chequeRepository) {
+        this.proveedorRepository = proveedorRepository;
+        this.movimientoProveedorRepository = movimientoProveedorRepository;
+        this.chequeRepository = chequeRepository;
+    }
 
     public void save(Proveedor proveedor){
         proveedorRepository.save(proveedor);
@@ -87,6 +90,10 @@ public class ProveedorService {
                                  String tipoFactura, String numeroFactura, String formaPago,
                                  String bancoPago, Long chequeId) {
         MovimientoProveedor movimiento = obtenerMovimientoDelProveedor(cuit, usuarioId, movimientoId);
+        Proveedor proveedor = proveedorRepository.findByCuitAndUsuarioId(cuit, usuarioId).orElseThrow();
+        BigDecimal saldoInicial = obtenerSaldoInicial(proveedor,
+                movimientoProveedorRepository.findByProveedorCuitAndUsuarioIdOrderByFechaAscIdAsc(cuit, usuarioId));
+        Long chequeAnteriorId = movimiento.getChequeId();
         validarTipoYMonto(tipo, monto);
         Cheque cheque = validarFormaPago(tipo, usuarioId, formaPago, bancoPago, chequeId, movimiento.getChequeId());
         movimiento.setTipo(tipo);
@@ -95,17 +102,25 @@ public class ProveedorService {
         movimiento.setFormaPago(esPago(tipo) ? formaPago : null);
         movimiento.setBancoPago("transferencia".equals(formaPago) ? bancoPago.trim() : null);
         movimiento.setChequeId(cheque == null ? null : cheque.getId());
+        if (chequeAnteriorId != null && (cheque == null || !chequeAnteriorId.equals(cheque.getId()))) {
+            liberarCheque(chequeAnteriorId, usuarioId);
+        }
         if (cheque != null) {
             marcarChequeComoEntregado(cheque);
             chequeRepository.save(cheque);
         }
-        recalcularSaldos(cuit, usuarioId);
+        recalcularSaldos(cuit, usuarioId, saldoInicial);
     }
 
     @Transactional
     public void eliminarMovimiento(String cuit, Long usuarioId, Long movimientoId) {
-        movimientoProveedorRepository.delete(obtenerMovimientoDelProveedor(cuit, usuarioId, movimientoId));
-        recalcularSaldos(cuit, usuarioId);
+        MovimientoProveedor movimiento = obtenerMovimientoDelProveedor(cuit, usuarioId, movimientoId);
+        Proveedor proveedor = proveedorRepository.findByCuitAndUsuarioId(cuit, usuarioId).orElseThrow();
+        BigDecimal saldoInicial = obtenerSaldoInicial(proveedor,
+                movimientoProveedorRepository.findByProveedorCuitAndUsuarioIdOrderByFechaAscIdAsc(cuit, usuarioId));
+        movimientoProveedorRepository.delete(movimiento);
+        liberarCheque(movimiento.getChequeId(), usuarioId);
+        recalcularSaldos(cuit, usuarioId, saldoInicial);
     }
 
     private MovimientoProveedor obtenerMovimientoDelProveedor(String cuit, Long usuarioId, Long movimientoId) {
@@ -123,14 +138,16 @@ public class ProveedorService {
         validarMonto(monto);
     }
 
-    private void recalcularSaldos(String cuit, Long usuarioId) {
+    private BigDecimal obtenerSaldoInicial(Proveedor proveedor, List<MovimientoProveedor> movimientos) {
+        return movimientos.stream()
+                .map(this::impacto)
+                .reduce(proveedor.getSaldoActual() == null ? BigDecimal.ZERO : proveedor.getSaldoActual(), BigDecimal::subtract);
+    }
+
+    private void recalcularSaldos(String cuit, Long usuarioId, BigDecimal saldoInicial) {
         Proveedor proveedor = proveedorRepository.findByCuitAndUsuarioId(cuit, usuarioId).orElseThrow();
         var movimientos = movimientoProveedorRepository.findByProveedorCuitAndUsuarioIdOrderByFechaAscIdAsc(cuit, usuarioId);
-        BigDecimal saldoActual = proveedor.getSaldoActual() == null ? BigDecimal.ZERO : proveedor.getSaldoActual();
-
-        for (MovimientoProveedor movimiento : movimientos) {
-            saldoActual = saldoActual.subtract(impacto(movimiento));
-        }
+        BigDecimal saldoActual = saldoInicial;
         for (MovimientoProveedor movimiento : movimientos) {
             saldoActual = saldoActual.add(impacto(movimiento));
             movimiento.setSaldoPosterior(saldoActual);
@@ -174,6 +191,18 @@ public class ProveedorService {
         cheque.setEstado(cheque.getTipoCheque() == TipoCheque.PROPIO
                 ? TipoEstado.ENTREGADO
                 : TipoEstado.ENDOSADO);
+    }
+
+    private void liberarCheque(Long chequeId, Long usuarioId) {
+        if (chequeId == null) {
+            return;
+        }
+        chequeRepository.findByIdAndUsuarioId(chequeId, usuarioId).ifPresent(cheque -> {
+            if (cheque.getEstado() == TipoEstado.ENTREGADO || cheque.getEstado() == TipoEstado.ENDOSADO) {
+                cheque.setEstado(TipoEstado.DISPONIBLE);
+                chequeRepository.save(cheque);
+            }
+        });
     }
 
     private boolean esPago(String tipo) {

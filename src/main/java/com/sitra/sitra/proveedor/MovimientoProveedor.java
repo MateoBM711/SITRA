@@ -70,6 +70,10 @@ public class MovimientoProveedor {
         return proveedorCuit;
     }
 
+    public void setProveedorCuit(String proveedorCuit) {
+        this.proveedorCuit = proveedorCuit;
+    }
+
     public Long getUsuarioId() {
         return usuarioId;
     }

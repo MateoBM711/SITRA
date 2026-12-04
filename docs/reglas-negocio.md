@@ -67,3 +67,17 @@ No existe un ID numérico adicional.
 El saldo total mostrado en la pantalla de clientes corresponde únicamente a clientes activos.
 
 En caso de que no existan clientes activos, el sistema devuelve cero.
+
+---
+
+# Cuenta corriente y cheques
+
+Cada alta, edición o eliminación de un movimiento recalcula el saldo del titular y el saldo posterior de todo su historial en orden cronológico. Esto aplica tanto a clientes como a proveedores.
+
+Al asociar un cheque a un cobro o pago, el cheque pasa a estado `ENTREGADO` si es propio o `ENDOSADO` si es de terceros. Si el movimiento se edita y deja de usar ese cheque, o si se elimina, el cheque se libera nuevamente como `DISPONIBLE`, siempre que conserve uno de esos estados.
+
+---
+
+# Cambio de CUIT de proveedores
+
+El CUIT es la clave primaria de un proveedor. Cuando se modifica, el sistema conserva el proveedor, su saldo y actualiza los movimientos existentes para que permanezcan asociados al nuevo CUIT.

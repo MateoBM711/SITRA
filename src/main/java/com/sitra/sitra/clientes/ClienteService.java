@@ -10,6 +10,7 @@ import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -112,6 +113,10 @@ public class ClienteService {
                                  String tipoFactura, String numeroFactura, String formaPago,
                                  String bancoPago, Long chequeId) {
         MovimientoCliente movimiento = obtenerMovimientoDelCliente(clienteId, usuarioId, movimientoId);
+        Cliente cliente = clienteRepository.findByIdAndUsuarioId(clienteId, usuarioId).orElseThrow();
+        BigDecimal saldoInicial = obtenerSaldoInicial(cliente,
+                movimientoClienteRepository.findByClienteIdAndUsuarioIdOrderByFechaAscIdAsc(clienteId, usuarioId));
+        Long chequeAnteriorId = movimiento.getChequeId();
         validarTipoYMonto(tipo, monto);
         Cheque cheque = validarFormaPago(tipo, usuarioId, formaPago, bancoPago, chequeId, movimiento.getChequeId());
         movimiento.setTipo(tipo);
@@ -120,17 +125,25 @@ public class ClienteService {
         movimiento.setFormaPago(esCobro(tipo) ? formaPago : null);
         movimiento.setBancoPago("transferencia".equals(formaPago) ? bancoPago.trim() : null);
         movimiento.setChequeId(cheque == null ? null : cheque.getId());
+        if (chequeAnteriorId != null && (cheque == null || !chequeAnteriorId.equals(cheque.getId()))) {
+            liberarCheque(chequeAnteriorId, usuarioId);
+        }
         if (cheque != null) {
             marcarChequeComoEntregado(cheque);
             chequeRepository.save(cheque);
         }
-        recalcularSaldos(clienteId, usuarioId);
+        recalcularSaldos(clienteId, usuarioId, saldoInicial);
     }
 
     @Transactional
     public void eliminarMovimiento(Long clienteId, Long usuarioId, Long movimientoId) {
-        movimientoClienteRepository.delete(obtenerMovimientoDelCliente(clienteId, usuarioId, movimientoId));
-        recalcularSaldos(clienteId, usuarioId);
+        MovimientoCliente movimiento = obtenerMovimientoDelCliente(clienteId, usuarioId, movimientoId);
+        Cliente cliente = clienteRepository.findByIdAndUsuarioId(clienteId, usuarioId).orElseThrow();
+        BigDecimal saldoInicial = obtenerSaldoInicial(cliente,
+                movimientoClienteRepository.findByClienteIdAndUsuarioIdOrderByFechaAscIdAsc(clienteId, usuarioId));
+        movimientoClienteRepository.delete(movimiento);
+        liberarCheque(movimiento.getChequeId(), usuarioId);
+        recalcularSaldos(clienteId, usuarioId, saldoInicial);
     }
 
     private MovimientoCliente obtenerMovimientoDelCliente(Long clienteId, Long usuarioId, Long movimientoId) {
@@ -148,15 +161,16 @@ public class ClienteService {
         validarMonto(monto);
     }
 
-    private void recalcularSaldos(Long clienteId, Long usuarioId) {
+    private BigDecimal obtenerSaldoInicial(Cliente cliente, List<MovimientoCliente> movimientos) {
+        return movimientos.stream()
+                .map(this::impacto)
+                .reduce(cliente.getSaldoActual() == null ? BigDecimal.ZERO : cliente.getSaldoActual(), BigDecimal::subtract);
+    }
+
+    private void recalcularSaldos(Long clienteId, Long usuarioId, BigDecimal saldoInicial) {
         Cliente cliente = clienteRepository.findByIdAndUsuarioId(clienteId, usuarioId).orElseThrow();
         var movimientos = movimientoClienteRepository.findByClienteIdAndUsuarioIdOrderByFechaAscIdAsc(clienteId, usuarioId);
-        BigDecimal saldoActual = cliente.getSaldoActual() == null ? BigDecimal.ZERO : cliente.getSaldoActual();
-
-        // Se recupera el saldo anterior al primer movimiento y se vuelve a aplicar cada movimiento en orden.
-        for (MovimientoCliente movimiento : movimientos) {
-            saldoActual = saldoActual.subtract(impacto(movimiento));
-        }
+        BigDecimal saldoActual = saldoInicial;
         for (MovimientoCliente movimiento : movimientos) {
             saldoActual = saldoActual.add(impacto(movimiento));
             movimiento.setSaldoPosterior(saldoActual);
@@ -198,6 +212,18 @@ public class ClienteService {
         cheque.setEstado(cheque.getTipoCheque() == TipoCheque.PROPIO
                 ? TipoEstado.ENTREGADO
                 : TipoEstado.ENDOSADO);
+    }
+
+    private void liberarCheque(Long chequeId, Long usuarioId) {
+        if (chequeId == null) {
+            return;
+        }
+        chequeRepository.findByIdAndUsuarioId(chequeId, usuarioId).ifPresent(cheque -> {
+            if (cheque.getEstado() == TipoEstado.ENTREGADO || cheque.getEstado() == TipoEstado.ENDOSADO) {
+                cheque.setEstado(TipoEstado.DISPONIBLE);
+                chequeRepository.save(cheque);
+            }
+        });
     }
 
     private boolean esCobro(String tipo) {
